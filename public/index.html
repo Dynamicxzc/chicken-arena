@@ -112,6 +112,18 @@
   .care-act-btn.play { background: #10b981; }
   .care-act-btn.heal { background: #ec4899; }
   .care-effect { font-size: 11px; text-align: center; background: #eef2ff; padding: 4px 6px; border-radius: 8px; font-weight: 600; }
+  .care-wallet {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e;
+    border-radius: 10px; padding: 5px 9px; font-size: 12px; font-weight: 700;
+  }
+  .care-stats-mini {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    font-size: 10px; text-align: center; color: #334155;
+  }
+  .care-stats-mini span {
+    background: #e2e8f0; border-radius: 8px; padding: 3px 4px; font-weight: 600;
+  }
 
   /* Customize System */
   .custom-panel {
@@ -209,6 +221,38 @@
   #btn-jump { background: #10b981; box-shadow: 0 5px 0 #047857; }
   #btn-attack { width: 90px; height: 90px; background: #e11d48; box-shadow: 0 5px 0 #9f1239; }
 
+  /* ---------- Dev Panel ---------- */
+  #btn-dev-toggle {
+    position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
+    z-index: 90; font: inherit; font-size: 12px; font-weight: 700;
+    padding: 5px 10px; border: 0; border-radius: 10px;
+    background: #0f172a; color: #38bdf8; box-shadow: 0 3px 10px rgba(0, 0, 0, .3);
+    cursor: pointer; opacity: .88;
+  }
+  body.playing #btn-dev-toggle { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); }
+  #dev-panel {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 95; width: min(92vw, 340px); max-height: 82vh; overflow-y: auto;
+    background: rgba(15, 23, 42, .96); color: #f8fafc;
+    border: 2px solid #38bdf8; border-radius: 18px; padding: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    display: flex; flex-direction: column; gap: 8px; font-size: 12px;
+  }
+  #dev-panel h3 { margin: 0; font-size: 15px; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
+  .dev-close { background: #ef4444; color: #fff; border: 0; border-radius: 8px; padding: 2px 8px; font: inherit; font-weight: 700; cursor: pointer; }
+  .dev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .dev-btn {
+    font: inherit; font-size: 11px; font-weight: 600; padding: 7px 6px;
+    border: 1px solid #334155; border-radius: 10px; background: #1e293b; color: #f8fafc;
+    cursor: pointer; text-align: center;
+  }
+  .dev-btn:active { transform: scale(.96); }
+  .dev-btn.good { background: #065f46; border-color: #10b981; }
+  .dev-btn.warn { background: #78350f; border-color: #f59e0b; }
+  .dev-btn.danger { background: #7f1d1d; border-color: #ef4444; }
+  .dev-btn.info { background: #0c4a6e; border-color: #38bdf8; }
+  #dev-status { font-size: 11px; color: #94a3b8; text-align: center; min-height: 1.2em; }
+
   /* ---------- Portrait Mode Layout (เล่นแนวตั้งได้เต็มที่) ---------- */
   @media (orientation: portrait) {
     #board div { min-width: 150px; font-size: 12px; gap: 5px; }
@@ -250,7 +294,7 @@
     <div class="breed-grid" id="breed-grid">
       <button type="button" class="breed-card active" data-breed="ninja">
         <span class="b-top">🥷 ไก่แจ้นินจา</span>
-        <span class="b-role">HP 250 · สมดุล · จิกเร็วตบปีก</span>
+        <span class="b-role">HP 250 · แดชไว · ตีคริหลังแดช</span>
       </button>
       <button type="button" class="breed-card" data-breed="fighter">
         <span class="b-top">🥊 ไก่ชนพันธุ์โหด</span>
@@ -272,6 +316,10 @@
         <span class="care-title" id="care-breed-title">🥷 ไก่แจ้นินจา · Lv.1</span>
         <span class="care-badge" id="care-health-badge">สุขภาพดี</span>
       </div>
+      <div class="care-wallet">
+        <span>💰 เงินที่มี</span>
+        <span id="care-coins">100 เหรียญ</span>
+      </div>
       <div class="care-name-row">
         <input id="care-pet-name" maxlength="12" placeholder="ตั้งชื่อไก่สายพันธุ์นี้">
       </div>
@@ -290,10 +338,15 @@
         <div class="stat-bar exp"><i id="bar-exp" style="width:0%"></i></div>
         <span class="stat-val" id="val-exp">0/100</span>
       </div>
+      <div class="care-stats-mini">
+        <span id="mini-hp">❤️ HP 250</span>
+        <span id="mini-dmg">⚔️ ATK 25</span>
+        <span id="mini-spd">💨 SPD 5.5</span>
+      </div>
       <div class="care-actions">
-        <button type="button" id="btn-care-feed" class="care-act-btn feed">🌾 ให้อาหาร</button>
-        <button type="button" id="btn-care-play" class="care-act-btn play">🎾 เล่นด้วย</button>
-        <button type="button" id="btn-care-heal" class="care-act-btn heal">💊 รักษา</button>
+        <button type="button" id="btn-care-feed" class="care-act-btn feed">🌾 อาหาร<br>(20💰)</button>
+        <button type="button" id="btn-care-play" class="care-act-btn play">🎾 เล่น<br>(15💰)</button>
+        <button type="button" id="btn-care-heal" class="care-act-btn heal">💊 รักษา<br>(40💰)</button>
       </div>
       <div id="care-effect-text" class="care-effect">พลังต่อสู้: ปกติ (100%)</div>
     </div>
@@ -365,6 +418,28 @@
   </div>
 </div>
 
+<!-- ปุ่มและหน้าต่าง Dev Mode -->
+<button type="button" id="btn-dev-toggle" title="เปิดเมนูผู้พัฒนา">🛠 DEV</button>
+<div id="dev-panel" class="hidden">
+  <h3>
+    <span>🛠 เมนูผู้พัฒนา (Dev Panel)</span>
+    <button type="button" id="btn-dev-close" class="dev-close">ปิด</button>
+  </h3>
+  <div id="dev-status">พร้อมใช้งาน</div>
+  <div class="dev-grid">
+    <button type="button" id="dev-add-coins" class="dev-btn warn">+500 💰 เงิน</button>
+    <button type="button" id="dev-add-exp" class="dev-btn info">+100 ⭐ EXP</button>
+    <button type="button" id="dev-max-care" class="dev-btn good">✨ อิ่ม/สุข 100%</button>
+    <button type="button" id="dev-reset-care-cd" class="dev-btn">⏱ รีเซ็ตคูลดาวน์เลี้ยง</button>
+    <button type="button" id="dev-full-hp" class="dev-btn good">❤️ เลือดเต็ม (บอท)</button>
+    <button type="button" id="dev-full-ult" class="dev-btn info">⚡ Ult 100% (บอท)</button>
+    <button type="button" id="dev-god-mode" class="dev-btn warn">🛡 อมตะ: ปิด</button>
+    <button type="button" id="dev-kill-bot" class="dev-btn danger">💥 ฆ่าบอททันที</button>
+    <button type="button" id="dev-win-now" class="dev-btn good">🏆 ชนะรอบนี้ (บอท)</button>
+    <button type="button" id="dev-reset-save" class="dev-btn danger">🗑 รีเซ็ตเซฟทั้งหมด</button>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
@@ -399,10 +474,24 @@
 
   const CARE_KEY = 'chicken-arena-care-v1';
   const CARE_CD = { feed: 20000, play: 25000, heal: 120000 };
+  const CARE_COST = { feed: 20, play: 15, heal: 40 };
   const CareSystem = {
     data: {},
+    coins: 100,
     init() {
-      try { const raw = localStorage.getItem(CARE_KEY); if (raw) this.data = JSON.parse(raw); } catch (e) { this.data = {}; }
+      try {
+        const raw = localStorage.getItem(CARE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.coins === 'number') {
+            this.coins = parsed.coins;
+            this.data = parsed.breeds || {};
+          } else {
+            this.data = parsed || {};
+            this.coins = 100;
+          }
+        }
+      } catch (e) { this.data = {}; this.coins = 100; }
       const now = Date.now();
       for (const k of BREED_KEYS) {
         if (!this.data[k]) this.data[k] = { petName: '', level: 1, exp: 0, hunger: 85, mood: 85, updatedAt: now, lastFeedAt: 0, lastPlayAt: 0, lastHealAt: 0 };
@@ -410,7 +499,15 @@
       }
       this.save();
     },
-    save() { try { localStorage.setItem(CARE_KEY, JSON.stringify(this.data)); } catch (e) {} },
+    save() {
+      try {
+        localStorage.setItem(CARE_KEY, JSON.stringify({ coins: this.coins, breeds: this.data }));
+      } catch (e) {}
+    },
+    addCoins(amount) {
+      this.coins = Math.max(0, Math.round(this.coins + amount));
+      this.save();
+    },
     _decay(breedId, now = Date.now()) {
       const st = this.data[breedId]; if (!st) return;
       const sec = Math.max(0, (now - (st.updatedAt || now)) / 1000);
@@ -448,26 +545,43 @@
     feed(breedId) {
       const cd = this.cdLeft(breedId, 'feed'); if (cd > 0) return { ok: false, msg: `รอให้อาหารอีก ${cd} วินาที` };
       const st = this.get(breedId); if (st.hunger >= 90) return { ok: false, msg: '🌾 ไก่อิ่มแล้ว!' };
+      if (this.coins < CARE_COST.feed) return { ok: false, msg: `💰 เงินไม่พอ! ต้องใช้ ${CARE_COST.feed} เหรียญ` };
+      this.coins -= CARE_COST.feed;
       st.hunger = Math.min(100, st.hunger + 26); st.mood = Math.min(100, st.mood + 5); st.lastFeedAt = Date.now();
-      const up = this.addExp(breedId, 5); return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : '🌾 ให้อาหารแล้ว (+5 EXP)' };
+      const up = this.addExp(breedId, 5); return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : `🌾 ให้อาหารแล้ว (-${CARE_COST.feed}💰, +5 EXP)` };
     },
     play(breedId) {
       const cd = this.cdLeft(breedId, 'play'); if (cd > 0) return { ok: false, msg: `รอเล่นด้วยอีก ${cd} วินาที` };
       const st = this.get(breedId); if (st.hunger < 25) return { ok: false, msg: '😕 ไก่หิวเกินไป' };
       if (st.mood >= 90) return { ok: false, msg: '😊 ไก่ร่าเริงเต็มที่แล้ว!' };
+      if (this.coins < CARE_COST.play) return { ok: false, msg: `💰 เงินไม่พอ! ต้องใช้ ${CARE_COST.play} เหรียญ` };
+      this.coins -= CARE_COST.play;
       st.mood = Math.min(100, st.mood + 24); st.hunger = Math.max(0, st.hunger - 10); st.lastPlayAt = Date.now();
-      const up = this.addExp(breedId, 10); return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : '🎾 เล่นด้วยกันแล้ว (+10 EXP)' };
+      const up = this.addExp(breedId, 10); return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : `🎾 เล่นด้วยกันแล้ว (-${CARE_COST.play}💰, +10 EXP)` };
     },
     heal(breedId) {
       const cd = this.cdLeft(breedId, 'heal'); if (cd > 0) return { ok: false, msg: `รอรักษาอีก ${cd} วินาที` };
       const st = this.get(breedId); if (st.hunger >= 60 && st.mood >= 70) return { ok: false, msg: '✨ ไก่แข็งแรงดีอยู่แล้ว' };
+      if (this.coins < CARE_COST.heal) return { ok: false, msg: `💰 เงินไม่พอ! ต้องใช้ ${CARE_COST.heal} เหรียญ` };
+      this.coins -= CARE_COST.heal;
       st.hunger = Math.min(100, Math.max(st.hunger, 65)); st.mood = Math.min(100, Math.max(st.mood, 75)); st.lastHealAt = Date.now();
-      this.save(); return { ok: true, msg: '💊 รักษาเรียบร้อย!' };
+      this.save(); return { ok: true, msg: `💊 รักษาเรียบร้อย! (-${CARE_COST.heal}💰)` };
     },
-    onMatchEvent(breedId, won) {
-      const st = this.get(breedId), gain = won ? 60 : 25;
+    onKillReward(breedId, isOnline) {
+      const coinGain = isOnline ? 25 : 12;
+      const expGain = isOnline ? 20 : 10;
+      this.coins += coinGain;
+      const up = this.addExp(breedId, expGain);
+      return { coinGain, expGain, up, level: this.get(breedId).level };
+    },
+    onMatchEvent(breedId, won, isOnline = false) {
+      const st = this.get(breedId);
+      const gain = isOnline ? (won ? 90 : 40) : (won ? 60 : 25);
+      const coinGain = isOnline ? (won ? 120 : 50) : (won ? 70 : 30);
+      this.coins += coinGain;
       st.hunger = Math.max(0, st.hunger - (won ? 8 : 12)); st.mood = Math.max(0, st.mood + (won ? 10 : -8));
-      const up = this.addExp(breedId, gain); return { up, gain, level: st.level };
+      const up = this.addExp(breedId, gain);
+      return { up, gain, coinGain, level: st.level };
     },
   };
   CareSystem.init();
@@ -518,9 +632,14 @@
       return {
         id, name: displayName, breed: b.id, color: b.bodyColor, stats: b, x, y: 0, z, vy: 0, ry,
         ix: 0, iz: 0, kx: 0, kz: 0, onGround: true, hp: b.maxHp, maxHp: b.maxHp, ult: 0, buffT: 0,
+        ninjaCritT: 0,
         kills: 0, deaths: 0, dead: false, respawnT: 0, cd: 0, atk: null, dashCd: 0, dashT: 0, dashDx: 0, dashDz: 0,
         pendingJump: false, pendingAttack: false, pendingDash: false, pendingUlt: false, lastHitBy: null, lastHitAt: 0,
       };
+    }
+    _respawn(p) {
+      const a = Math.random() * Math.PI * 2, b = p.stats || getBreed(p.breed);
+      Object.assign(p, { x: Math.cos(a) * 4.5, y: 0, z: Math.sin(a) * 4.5, vy: 0, kx: 0, kz: 0, onGround: true, hp: b.maxHp, maxHp: b.maxHp, dead: false, atk: null, cd: 0, dashCd: 0, dashT: 0, buffT: 0, ninjaCritT: 0, pendingDash: false, pendingUlt: false });
     }
     _respawn(p) {
       const a = Math.random() * Math.PI * 2, b = p.stats || getBreed(p.breed);
@@ -543,7 +662,9 @@
       }
     }
     _attackHits(p) {
-      const b = p.stats || getBreed(p.breed), fx = Math.sin(p.ry), fz = Math.cos(p.ry), dmgMult = p.buffT > 0 ? 1.45 : 1;
+      const b = p.stats || getBreed(p.breed), fx = Math.sin(p.ry), fz = Math.cos(p.ry);
+      const isCrit = p.breed === 'ninja' && p.ninjaCritT > 0;
+      const dmgMult = (p.buffT > 0 ? 1.45 : 1) * (isCrit ? 1.5 : 1);
       for (const o of this.players.values()) {
         if (o === p || o.dead) continue;
         const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
@@ -553,6 +674,7 @@
         o.hp -= Math.round(b.damage * dmgMult); o.kx = (dx / d) * b.knock * dmgMult; o.kz = (dz / d) * b.knock * dmgMult;
         o.vy = b.knockUp; o.onGround = false; o.lastHitBy = p.id; o.lastHitAt = this.now;
         p.ult = Math.min(CFG.ultMax, p.ult + 18); o.ult = Math.min(CFG.ultMax, o.ult + 10);
+        if (isCrit) { p.ninjaCritT = 0; this.events.push({ k: 'pickup', id: p.id, text: '⚔️ คริติคอลเงา!' }); }
         this.events.push({ k: 'hit', from: p.id, to: o.id });
         if (o.hp <= 0) this._killPlayer(o, p.id, 'hit');
       }
@@ -572,14 +694,18 @@
     }
     _triggerUlt(p) {
       p.ult = 0; p.vy = 6.5; p.onGround = false;
+      const isNinja = p.breed === 'ninja';
+      const uRange = isNinja ? CFG.ultRange + 1.2 : CFG.ultRange;
+      const uDmg = isNinja ? Math.round(CFG.ultDmg * 1.25) : CFG.ultDmg;
+      if (isNinja) p.dashCd = 0; // ไก่นินจารีเซ็ตแดชทันทีเมื่อกด Ult
       this.events.push({ k: 'ult', id: p.id, x: p.x, z: p.z });
       for (const o of this.players.values()) {
         if (o === p || o.dead) continue;
         const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
-        if (d > CFG.ultRange) continue;
+        if (d > uRange) continue;
         if (o.dashT > 0) { this.events.push({ k: 'dodge', id: o.id }); continue; }
         const nx = d > 0 ? dx / d : 1, nz = d > 0 ? dz / d : 0;
-        o.hp -= CFG.ultDmg; o.kx = nx * CFG.ultKnock; o.kz = nz * CFG.ultKnock;
+        o.hp -= uDmg; o.kx = nx * CFG.ultKnock * (isNinja ? 1.2 : 1); o.kz = nz * CFG.ultKnock * (isNinja ? 1.2 : 1);
         o.vy = CFG.ultUp; o.onGround = false; o.lastHitBy = p.id; o.lastHitAt = this.now;
         this.events.push({ k: 'hit', from: p.id, to: o.id, ult: true });
         if (o.hp <= 0) this._killPlayer(o, p.id, 'hit');
@@ -616,13 +742,17 @@
     _stepPlayer(p, dt) {
       const b = p.stats || getBreed(p.breed);
       if (p.buffT > 0) p.buffT = Math.max(0, p.buffT - dt);
+      if (p.ninjaCritT > 0) p.ninjaCritT = Math.max(0, p.ninjaCritT - dt);
       if (p.dead) { p.respawnT -= dt; if (this.phase === 'playing' && p.respawnT <= 0) this._respawn(p); return; }
       if (p.pendingUlt && this.phase === 'playing' && p.ult >= CFG.ultMax) { p.pendingUlt = false; this._triggerUlt(p); }
       p.pendingUlt = false;
       p.dashCd = Math.max(0, p.dashCd - dt);
       if (p.pendingDash && this.phase === 'playing' && p.dashCd <= 0 && p.dashT <= 0) {
         const l = Math.hypot(p.ix, p.iz); p.dashDx = l > 0.1 ? p.ix / l : Math.sin(p.ry); p.dashDz = l > 0.1 ? p.iz / l : Math.cos(p.ry);
-        p.ry = Math.atan2(p.dashDx, p.dashDz); p.dashT = CFG.dashDur; p.dashCd = CFG.dashCd; p.atk = null; this.events.push({ k: 'dash', id: p.id });
+        p.ry = Math.atan2(p.dashDx, p.dashDz); p.dashT = CFG.dashDur;
+        p.dashCd = p.breed === 'ninja' ? 1.2 : CFG.dashCd;
+        if (p.breed === 'ninja') p.ninjaCritT = 1.5; // แดชแล้วตีแรง 1.5x ใน 1.5 วิ
+        p.atk = null; this.events.push({ k: 'dash', id: p.id });
       }
       p.pendingDash = false; if (p.dashT > 0) p.dashT = Math.max(0, p.dashT - dt);
       p.cd = Math.max(0, p.cd - dt);
@@ -857,6 +987,7 @@
   const engine = new LocalGameEngine();
   let playing = false, gameMode = 'bot', myId = 1, onlineRoomCode = '', selectedDiff = 'normal', selectedBreed = 'ninja';
   let autoPlay = false, lastAutoAtkAt = 0, lastAutoJumpAt = 0, lastAutoDashAt = 0, lastSnapMe = null;
+  let devGodMode = false;
   const diffLabels = { easy: 'ง่าย', normal: 'กลาง', hard: 'โหด' };
   const lobbyMsg = (t) => { const el = $('lobby-msg'); if (el) el.textContent = t; };
   const nameOf = (id) => rigs.get(id)?.name || '?';
@@ -872,8 +1003,21 @@
       else if (ev.k === 'dodge') { SFX.dodge(); if (t) { burst(t.cur.x, BASE_Y + t.cur.y + 1.0, t.cur.z, 0x38bdf8); feed(`💨 ${t.name} หลบ!`); } }
       else if (ev.k === 'pickup') feed(`${nameOf(ev.id)} เก็บ ${ev.text}`);
       else if (ev.k === 'hit') { SFX.hit(); const to = rigs.get(ev.to); if (to) burst(to.cur.x, BASE_Y + to.cur.y + 1.2, to.cur.z, 0xfde047); }
-      else if (ev.k === 'die') { SFX.fall(); if (t) { burst(t.cur.x, BASE_Y + t.cur.y + 0.5, t.cur.z, 0xf43f5e); spawnRing(t.cur.x, -11.9, t.cur.z, 0x7dd3fc, 3.5, 0.55); } feed(ev.by ? `${nameOf(ev.by)} จัดการ ${nameOf(ev.id)}` : `${nameOf(ev.id)} ตกเวที`); }
-      else if (ev.k === 'win') { SFX.win(); const res = CareSystem.onMatchEvent(selectedBreed, ev.winner === nameOf(myId)); renderCarePanel(); feed(`🎉 จบแมตช์ +${res.gain} EXP (Lv.${res.level})`); }
+      else if (ev.k === 'die') {
+        SFX.fall(); if (t) { burst(t.cur.x, BASE_Y + t.cur.y + 0.5, t.cur.z, 0xf43f5e); spawnRing(t.cur.x, -11.9, t.cur.z, 0x7dd3fc, 3.5, 0.55); }
+        feed(ev.by ? `${nameOf(ev.by)} จัดการ ${nameOf(ev.id)}` : `${nameOf(ev.id)} ตกเวที`);
+        if (ev.by === myId) {
+          const r = CareSystem.onKillReward(selectedBreed, gameMode === 'ws');
+          renderCarePanel();
+          feed(`+${r.coinGain}💰 +${r.expGain} EXP${r.up ? ` · Lv.${r.level}!` : ''}`);
+        }
+      }
+      else if (ev.k === 'win') {
+        SFX.win();
+        const res = CareSystem.onMatchEvent(selectedBreed, ev.winner === nameOf(myId), gameMode === 'ws');
+        renderCarePanel();
+        feed(`🎉 จบแมตช์ +${res.coinGain}💰 +${res.gain} EXP (Lv.${res.level})`);
+      }
     }
   }
 
@@ -944,16 +1088,20 @@
   function renderCarePanel() {
     const b = getBreed(selectedBreed), st = CareSystem.get(selectedBreed), cond = CareSystem.getCondition(selectedBreed), cs = CareSystem.getCombatStats(selectedBreed), need = CareSystem.expNeed(st.level);
     $('care-breed-title').textContent = `${b.emoji} ${b.name} · Lv.${st.level}`;
+    if ($('care-coins')) $('care-coins').textContent = `${CareSystem.coins} เหรียญ`;
     const petInput = $('care-pet-name'); if (document.activeElement !== petInput) petInput.value = st.petName || '';
     const badge = $('care-health-badge'); badge.textContent = cond.label; badge.className = 'care-badge' + (cond.cls ? ' ' + cond.cls : '');
     $('bar-hunger').style.width = `${Math.round(st.hunger)}%`; $('val-hunger').textContent = `${Math.round(st.hunger)}%`;
     $('bar-mood').style.width = `${Math.round(st.mood)}%`; $('val-mood').textContent = `${Math.round(st.mood)}%`;
     $('bar-exp').style.width = `${st.level >= 10 ? 100 : Math.min(100, Math.round((st.exp / need) * 100))}%`; $('val-exp').textContent = st.level >= 10 ? 'MAX' : `${st.exp}/${need}`;
-    $('care-effect-text').textContent = `HP ${cs.maxHp} · ดาเมจ ${cs.damage} (${cond.desc})`;
+    if ($('mini-hp')) $('mini-hp').textContent = `❤️ HP ${cs.maxHp}`;
+    if ($('mini-dmg')) $('mini-dmg').textContent = `⚔️ ATK ${cs.damage}`;
+    if ($('mini-spd')) $('mini-spd').textContent = `💨 SPD ${cs.walkSpeed}`;
+    $('care-effect-text').textContent = `สถานะ: ${cond.desc}`;
     const fCd = CareSystem.cdLeft(selectedBreed, 'feed'), pCd = CareSystem.cdLeft(selectedBreed, 'play'), hCd = CareSystem.cdLeft(selectedBreed, 'heal');
-    $('btn-care-feed').disabled = fCd > 0; $('btn-care-feed').textContent = fCd > 0 ? `🌾 ${fCd}s` : '🌾 ให้อาหาร';
-    $('btn-care-play').disabled = pCd > 0; $('btn-care-play').textContent = pCd > 0 ? `🎾 ${pCd}s` : '🎾 เล่นด้วย';
-    $('btn-care-heal').disabled = hCd > 0; $('btn-care-heal').textContent = hCd > 0 ? `💊 ${hCd}s` : '💊 รักษา';
+    $('btn-care-feed').disabled = fCd > 0; $('btn-care-feed').innerHTML = fCd > 0 ? `🌾 ${fCd}s` : `🌾 อาหาร<br>(${CARE_COST.feed}💰)`;
+    $('btn-care-play').disabled = pCd > 0; $('btn-care-play').innerHTML = pCd > 0 ? `🎾 ${pCd}s` : `🎾 เล่น<br>(${CARE_COST.play}💰)`;
+    $('btn-care-heal').disabled = hCd > 0; $('btn-care-heal').innerHTML = hCd > 0 ? `💊 ${hCd}s` : `💊 รักษา<br>(${CARE_COST.heal}💰)`;
   }
   setInterval(() => { if (!playing && !$('care-panel').classList.contains('hidden')) renderCarePanel(); }, 1000);
   on('care-pet-name', 'input', (e) => CareSystem.setPetName(selectedBreed, e.target.value));
@@ -1012,6 +1160,71 @@
   on('btn-attack', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('attack'); });
   on('btn-auto', 'click', () => { autoPlay = !autoPlay; const btn = $('btn-auto'); if (btn) { btn.classList.toggle('auto-on', autoPlay); btn.textContent = autoPlay ? '🤖 Auto เล่น: เปิด' : '🤖 Auto เล่น: ปิด'; } $('hud-menu-panel').classList.add('hidden'); });
 
+  // Dev Panel Logic
+  const devStatus = (msg) => { const el = $('dev-status'); if (el) el.textContent = msg; };
+  on('btn-dev-toggle', 'click', () => { $('dev-panel').classList.toggle('hidden'); });
+  on('btn-dev-close', 'click', () => { $('dev-panel').classList.add('hidden'); });
+  on('dev-add-coins', 'click', () => {
+    CareSystem.addCoins(500);
+    renderCarePanel();
+    devStatus(`เพิ่มเงินแล้ว! คงเหลือ ${CareSystem.coins} 💰`);
+  });
+  on('dev-add-exp', 'click', () => {
+    const up = CareSystem.addExp(selectedBreed, 100);
+    const st = CareSystem.get(selectedBreed);
+    renderCarePanel();
+    devStatus(up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : `เพิ่ม +100 EXP แล้ว (Lv.${st.level})`);
+  });
+  on('dev-max-care', 'click', () => {
+    const st = CareSystem.get(selectedBreed);
+    st.hunger = 100; st.mood = 100; st.updatedAt = Date.now();
+    CareSystem.save(); renderCarePanel();
+    devStatus('ตั้งค่าความอิ่มและความสุขเป็น 100% แล้ว');
+  });
+  on('dev-reset-care-cd', 'click', () => {
+    const st = CareSystem.get(selectedBreed);
+    st.lastFeedAt = 0; st.lastPlayAt = 0; st.lastHealAt = 0;
+    CareSystem.save(); renderCarePanel();
+    devStatus('รีเซ็ตคูลดาวน์ให้อาหาร/เล่น/รักษาแล้ว');
+  });
+  on('dev-full-hp', 'click', () => {
+    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
+    const p = engine.players.get(1);
+    if (p) { p.hp = p.maxHp; p.dead = false; devStatus(`ฟื้นเลือดเต็ม ${p.maxHp} HP แล้ว`); }
+  });
+  on('dev-full-ult', 'click', () => {
+    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
+    const p = engine.players.get(1);
+    if (p) { p.ult = CFG.ultMax; devStatus('ชาร์จ Ult 100% แล้ว!'); }
+  });
+  on('dev-god-mode', 'click', () => {
+    devGodMode = !devGodMode;
+    $('dev-god-mode').textContent = devGodMode ? '🛡 อมตะ: เปิด' : '🛡 อมตะ: ปิด';
+    devStatus(devGodMode ? 'เปิดโหมดอมตะ (โหมดบอท)' : 'ปิดโหมดอมตะแล้ว');
+  });
+  on('dev-kill-bot', 'click', () => {
+    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
+    const bot = engine.players.get(2);
+    if (bot && !bot.dead) { engine._killPlayer(bot, 1, 'hit'); devStatus('กำจัดบอทเรียบร้อย!'); }
+    else devStatus('บอทกำลังเกิดใหม่');
+  });
+  on('dev-win-now', 'click', () => {
+    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
+    const p = engine.players.get(1);
+    if (p) {
+      p.kills = CFG.winKills;
+      engine.phase = 'over';
+      engine.winner = p.name;
+      engine.overT = CFG.roundEndDelay;
+      engine.events.push({ k: 'win', winner: p.name });
+      devStatus('บังคับชนะรอบนี้แล้ว!');
+    }
+  });
+  on('dev-reset-save', 'click', () => {
+    try { localStorage.removeItem(CARE_KEY); localStorage.removeItem(CUSTOM_KEY); } catch (e) {}
+    location.reload();
+  });
+
   const clock = new THREE.Clock(); let animT = 0;
   function frame() {
     requestAnimationFrame(frame);
@@ -1044,7 +1257,14 @@
       if (gameMode === 'ws') {
         WsRoom.sendInput(inp);
         for (const [id, r] of rigs) { if (r.tgt) { r.cur.x += (r.tgt.x - r.cur.x) * k; r.cur.y += (r.tgt.y - r.cur.y) * k; r.cur.z += (r.tgt.z - r.cur.z) * k; r.rig.group.position.set(r.cur.x, BASE_Y + r.cur.y, r.cur.z); r.rig.group.rotation.y = r.tgt.ry; } }
-      } else { engine.setInput(myId, inp.x, inp.z); applySnapshot(engine.step(dt)); }
+      } else {
+        if (devGodMode) {
+          const meP = engine.players.get(1);
+          if (meP) { meP.hp = meP.maxHp; meP.dead = false; }
+        }
+        engine.setInput(myId, inp.x, inp.z);
+        applySnapshot(engine.step(dt));
+      }
       for (const r of rigs.values()) animateRig(r, animT);
       const me = rigs.get(myId), tx = me ? me.cur.x * 0.85 : 0, tz = me ? me.cur.z * 0.85 : 0;
       const camZ = isPortrait ? 19.5 : 13.5;
