@@ -1,4 +1,3 @@
-```javascript
 'use strict';
 
 const http = require('http');
@@ -536,4 +535,3 @@ setInterval(() => {
 server.listen(PORT, () => {
   console.log(`Chicken Arena Server v0.1 (30Hz low-lag) running on port ${PORT}`);
 });
-```
