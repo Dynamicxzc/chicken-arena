@@ -169,9 +169,15 @@
     backdrop-filter: blur(4px);
   }
   #btn-auto {
-    font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px;
-    border: 0; border-radius: 12px; background: rgba(15, 23, 42, .78);
-    color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); cursor: pointer;
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 16;
+    pointer-events: auto;
+    font: inherit; font-size: 13px; font-weight: 600; padding: 8px 16px;
+    border: 0; border-radius: 14px; background: rgba(15, 23, 42, .82);
+    color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .28); cursor: pointer;
     backdrop-filter: blur(4px);
   }
   #btn-auto.auto-on { background: #16a34a; }
@@ -411,7 +417,6 @@
         <button type="button" id="btn-leave" class="hud-btn" style="background:#e11d48">🚪 ออกจากห้อง</button>
       </div>
     </div>
-    <button type="button" id="btn-auto" class="hud-btn">🤖 Auto: ปิด</button>
   </div>
   <div class="panel" id="board"></div>
 </div>
@@ -420,6 +425,7 @@
 
 <div id="controls" class="hidden">
   <div id="stick"><div id="knob"></div></div>
+  <button type="button" id="btn-auto" class="hud-btn">🤖 Auto: ปิด</button>
   <div id="btns">
     <button type="button" id="btn-ult" class="btn locked">⚡<br>0%</button>
     <button type="button" id="btn-dash" class="btn">💨<br>แดช</button>
@@ -662,7 +668,9 @@
       if (by && this.phase === 'playing') {
         const killer = this.players.get(by);
         if (killer) {
-          killer.kills++; killer.ult = Math.min(CFG.ultMax, killer.ult + 35);
+          killer.kills++;
+          killer.hp = killer.maxHp; // รีเลือดเต็มให้ผู้ชนะเมื่อกำจัดคู่ต่อสู้ได้
+          killer.ult = Math.min(CFG.ultMax, killer.ult + 35);
           if (killer.kills >= CFG.winKills) { this.phase = 'over'; this.winner = killer.name; this.overT = CFG.roundEndDelay; this.events.push({ k: 'win', winner: killer.name }); }
         }
       }
