@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>อารีนาไก่นินจา 3D v0.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -34,12 +34,12 @@
   .card h1 { margin: 0; font-size: 21px; text-align: center; }
   .card .subtitle { margin: -5px 0 0; font-size: 12px; text-align: center; color: #64748b; }
   .field-label { font-size: 12px; font-weight: 600; color: #334155; margin-bottom: -5px; }
-  .card input, .card textarea {
+  .card input {
     font: inherit; font-size: 14px; padding: 8px 11px; border-radius: 12px;
     border: 2px solid #cbd5e1; width: 100%; user-select: text; -webkit-user-select: text;
     outline: none;
   }
-  .card input:focus, .card textarea:focus { border-color: #f59e0b; }
+  .card input:focus { border-color: #f59e0b; }
 
   .breed-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
   .breed-card {
@@ -112,18 +112,6 @@
   .care-act-btn.play { background: #10b981; }
   .care-act-btn.heal { background: #ec4899; }
   .care-effect { font-size: 11px; text-align: center; background: #eef2ff; padding: 4px 6px; border-radius: 8px; font-weight: 600; }
-  .care-wallet {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e;
-    border-radius: 10px; padding: 5px 9px; font-size: 12px; font-weight: 700;
-  }
-  .care-stats-mini {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
-    font-size: 10px; text-align: center; color: #334155;
-  }
-  .care-stats-mini span {
-    background: #e2e8f0; border-radius: 8px; padding: 3px 4px; font-weight: 600;
-  }
 
   /* Customize System */
   .custom-panel {
@@ -145,7 +133,7 @@
 
   /* ---------- HUD ---------- */
   #hud {
-    position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); z-index: 10;
+    position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10;
     display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 8px;
   }
   .panel {
@@ -159,28 +147,13 @@
   }
   .hud-btn { font: inherit; font-size: 12px; padding: 4px 10px; border: 0; border-radius: 8px; background: #64748b; color: #fff; cursor: pointer; }
   .hud-btn.muted { background: #ef4444; }
-  .hud-btn.auto-on { background: #16a34a; }
   #hud-menu-wrap { position: relative; pointer-events: auto; }
-  .hud-top-left { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
   #btn-hud-menu {
     font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px;
     border: 0; border-radius: 12px; background: rgba(15, 23, 42, .78);
     color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); cursor: pointer;
     backdrop-filter: blur(4px);
   }
-  #btn-auto {
-    position: fixed;
-    left: 50%;
-    bottom: calc(20px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    z-index: 16;
-    pointer-events: auto;
-    font: inherit; font-size: 13px; font-weight: 600; padding: 8px 16px;
-    border: 0; border-radius: 14px; background: rgba(15, 23, 42, .82);
-    color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .28); cursor: pointer;
-    backdrop-filter: blur(4px);
-  }
-  #btn-auto.auto-on { background: #16a34a; }
   #hud-menu-panel {
     position: absolute; top: 42px; left: 0; min-width: 185px;
     display: flex; flex-direction: column; gap: 6px; padding: 10px;
@@ -196,7 +169,7 @@
   #board .hpbar i { display: block; height: 100%; background: #f43f5e; }
 
   #feed {
-    position: fixed; top: calc(58px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 10;
+    position: fixed; top: 62px; left: 10px; z-index: 10;
     display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: none;
     max-width: min(46vw, 280px);
   }
@@ -205,23 +178,50 @@
     border-radius: 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
   }
   #center-msg {
-    position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 12;
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 12;
     color: #fff; font-size: 17px; font-weight: 700; text-align: center; white-space: pre-line;
     background: rgba(15, 23, 42, .72); padding: 6px 16px; border-radius: 14px; pointer-events: none;
   }
   #center-msg:empty { display: none; }
 
+  /* ---------- Victory Overlay (หน้าประกาศผู้ชนะ) ---------- */
+  #win-overlay {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(15, 23, 42, .68); backdrop-filter: blur(4px);
+    padding: 16px;
+  }
+  .win-card {
+    background: rgba(255, 255, 255, .97); border-radius: 24px; padding: 24px 22px;
+    width: min(92vw, 340px); text-align: center; color: #1e293b;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .35);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .win-card h2 { margin: 0; font-size: 24px; color: #b45309; }
+  .win-card .win-name { font-size: 20px; font-weight: 700; color: #0f172a; }
+  .win-card .win-sub { font-size: 13px; color: #475569; margin: -4px 0 4px; }
+  .win-actions { display: flex; flex-direction: column; gap: 8px; }
+  .win-actions .btn-start, .win-actions .btn-online { width: 100%; }
+
   /* ---------- Controls ---------- */
   #controls { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
   #stick {
-    position: absolute; left: calc(22px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%;
+    position: absolute; left: 22px; bottom: 22px; width: 132px; height: 132px; border-radius: 50%;
     background: rgba(255, 255, 255, .28); border: 3px solid rgba(255, 255, 255, .65); pointer-events: auto;
   }
   #knob {
     position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
     border-radius: 50%; background: rgba(255, 255, 255, .88); pointer-events: none;
   }
-  #btns { position: absolute; right: calc(22px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-end; pointer-events: auto; }
+  #btn-auto-float {
+    position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+    pointer-events: auto; font: inherit; font-size: 13px; font-weight: 600;
+    padding: 8px 16px; border: 0; border-radius: 99px;
+    background: rgba(15, 23, 42, .75); color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .25); cursor: pointer;
+  }
+  #btn-auto-float.auto-on { background: #16a34a; }
+  #btns { position: absolute; right: 22px; bottom: 22px; display: flex; gap: 12px; align-items: flex-end; pointer-events: auto; }
   #btns .btn {
     width: 72px; height: 72px; padding: 0; border-radius: 50%; font-size: 13px; line-height: 1.15;
     display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: .94;
@@ -235,60 +235,17 @@
   #btn-jump { background: #10b981; box-shadow: 0 5px 0 #047857; }
   #btn-attack { width: 90px; height: 90px; background: #e11d48; box-shadow: 0 5px 0 #9f1239; }
 
-  /* ---------- Dev Panel ---------- */
-  #btn-dev-toggle {
-    position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
-    z-index: 90; font: inherit; font-size: 12px; font-weight: 700;
-    padding: 5px 10px; border: 0; border-radius: 10px;
-    background: #0f172a; color: #38bdf8; box-shadow: 0 3px 10px rgba(0, 0, 0, .3);
-    cursor: pointer; opacity: .88;
-  }
-  body.playing #btn-dev-toggle { top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); }
-  #dev-panel {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    z-index: 95; width: min(92vw, 340px); max-height: 82vh; overflow-y: auto;
-    background: rgba(15, 23, 42, .96); color: #f8fafc;
-    border: 2px solid #38bdf8; border-radius: 18px; padding: 14px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
-    display: flex; flex-direction: column; gap: 8px; font-size: 12px;
-  }
-  #dev-panel h3 { margin: 0; font-size: 15px; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
-  .dev-close { background: #ef4444; color: #fff; border: 0; border-radius: 8px; padding: 2px 8px; font: inherit; font-weight: 700; cursor: pointer; }
-  .dev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-  .dev-btn {
-    font: inherit; font-size: 11px; font-weight: 600; padding: 7px 6px;
-    border: 1px solid #334155; border-radius: 10px; background: #1e293b; color: #f8fafc;
-    cursor: pointer; text-align: center;
-  }
-  .dev-btn:active { transform: scale(.96); }
-  .dev-btn.good { background: #065f46; border-color: #10b981; }
-  .dev-btn.warn { background: #78350f; border-color: #f59e0b; }
-  .dev-btn.danger { background: #7f1d1d; border-color: #ef4444; }
-  .dev-btn.info { background: #0c4a6e; border-color: #38bdf8; }
-  #dev-status { font-size: 11px; color: #94a3b8; text-align: center; min-height: 1.2em; }
-
-  /* ---------- Portrait Mode Layout (เล่นแนวตั้งได้เต็มที่) ---------- */
+  /* รองรับแนวตั้ง (Portrait) */
   @media (orientation: portrait) {
-    #board div { min-width: 150px; font-size: 12px; gap: 5px; }
-    #board .name { max-width: 76px; }
-    #board .hpbar { width: 38px; }
-    #stick {
-      width: 112px; height: 112px;
-      left: calc(14px + env(safe-area-inset-left));
-      bottom: calc(18px + env(safe-area-inset-bottom));
-    }
-    #knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+    #stick { width: 108px; height: 108px; left: 14px; bottom: 18px; }
+    #knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
     #btns {
-      display: grid;
-      grid-template-columns: repeat(2, auto);
-      gap: 10px;
-      right: calc(14px + env(safe-area-inset-right));
-      bottom: calc(18px + env(safe-area-inset-bottom));
-      align-items: center;
-      justify-items: center;
+      display: grid; grid-template-columns: repeat(2, auto); gap: 10px;
+      right: 14px; bottom: 18px;
     }
-    #btns .btn { width: 64px; height: 64px; font-size: 12px; }
-    #btn-attack { width: 76px; height: 76px; font-size: 13px; }
+    #btns .btn { width: 64px; height: 64px; font-size: 11px; }
+    #btn-attack { width: 70px; height: 70px; font-size: 12px; }
+    #btn-auto-float { bottom: 142px; font-size: 12px; padding: 6px 14px; }
   }
 </style>
 </head>
@@ -299,7 +256,7 @@
 <div id="lobby">
   <div class="card">
     <h1>🐔 อารีนาไก่นินจา 3D v0.1</h1>
-    <p class="subtitle">4 สายพันธุ์ · แดชหลบ · โดดตีปีก · ท่าไม้ตาย Ult · เลี้ยงไก่</p>
+    <p class="subtitle">ชนะ 2 ใน 3 · 4 สายพันธุ์ · แดชไกล · โดดตีปีก · Ult</p>
 
     <span class="field-label">ชื่อผู้เล่นในห้อง</span>
     <input id="name" maxlength="12" placeholder="กรอกชื่อของคุณ เช่น ไก่เทพ">
@@ -308,7 +265,7 @@
     <div class="breed-grid" id="breed-grid">
       <button type="button" class="breed-card active" data-breed="ninja">
         <span class="b-top">🥷 ไก่แจ้นินจา</span>
-        <span class="b-role">HP 250 · แดชไว · ตีคริหลังแดช</span>
+        <span class="b-role">HP 250 · แดชไว · ตีคริ 1.5x</span>
       </button>
       <button type="button" class="breed-card" data-breed="fighter">
         <span class="b-top">🥊 ไก่ชนพันธุ์โหด</span>
@@ -330,10 +287,6 @@
         <span class="care-title" id="care-breed-title">🥷 ไก่แจ้นินจา · Lv.1</span>
         <span class="care-badge" id="care-health-badge">สุขภาพดี</span>
       </div>
-      <div class="care-wallet">
-        <span>💰 เงินที่มี</span>
-        <span id="care-coins">100 เหรียญ</span>
-      </div>
       <div class="care-name-row">
         <input id="care-pet-name" maxlength="12" placeholder="ตั้งชื่อไก่สายพันธุ์นี้">
       </div>
@@ -352,15 +305,10 @@
         <div class="stat-bar exp"><i id="bar-exp" style="width:0%"></i></div>
         <span class="stat-val" id="val-exp">0/100</span>
       </div>
-      <div class="care-stats-mini">
-        <span id="mini-hp">❤️ HP 250</span>
-        <span id="mini-dmg">⚔️ ATK 25</span>
-        <span id="mini-spd">💨 SPD 5.5</span>
-      </div>
       <div class="care-actions">
-        <button type="button" id="btn-care-feed" class="care-act-btn feed">🌾 อาหาร<br>(20💰)</button>
-        <button type="button" id="btn-care-play" class="care-act-btn play">🎾 เล่น<br>(15💰)</button>
-        <button type="button" id="btn-care-heal" class="care-act-btn heal">💊 รักษา<br>(40💰)</button>
+        <button type="button" id="btn-care-feed" class="care-act-btn feed">🌾 ให้อาหาร</button>
+        <button type="button" id="btn-care-play" class="care-act-btn play">🎾 เล่นด้วย</button>
+        <button type="button" id="btn-care-heal" class="care-act-btn heal">💊 รักษา</button>
       </div>
       <div id="care-effect-text" class="care-effect">พลังต่อสู้: ปกติ (100%)</div>
     </div>
@@ -403,19 +351,17 @@
 </div>
 
 <div id="hud" class="hidden">
-  <div class="hud-top-left">
-    <div id="hud-menu-wrap">
-      <button type="button" id="btn-hud-menu">☰ เมนู</button>
-      <div id="hud-menu-panel" class="hidden">
-        <div id="hud-menu-info">
-          <span id="mode-label">โหมด <b>1vs1 บอท (<span id="diff-label">กลาง</span>)</b> · ชนะ 2 ใน 3</span>
-          <span id="online-room-badge" class="hidden">
-            ห้อง <button type="button" id="btn-copy-code" class="copy-badge">---- 📋</button>
-          </span>
-        </div>
-        <button type="button" id="btn-mute" class="hud-btn">🔊 เสียงเปิด</button>
-        <button type="button" id="btn-leave" class="hud-btn" style="background:#e11d48">🚪 ออกจากห้อง</button>
+  <div id="hud-menu-wrap">
+    <button type="button" id="btn-hud-menu">☰ เมนู</button>
+    <div id="hud-menu-panel" class="hidden">
+      <div id="hud-menu-info">
+        <span id="mode-label">โหมด <b>1vs1 บอท (<span id="diff-label">กลาง</span>)</b> · ชนะ 2 ใน 3</span>
+        <span id="online-room-badge" class="hidden">
+          ห้อง <button type="button" id="btn-copy-code" class="copy-badge">---- 📋</button>
+        </span>
       </div>
+      <button type="button" id="btn-mute" class="hud-btn">🔊 เสียงเปิด</button>
+      <button type="button" id="btn-leave" class="hud-btn" style="background:#e11d48">🚪 ออกจากห้อง</button>
     </div>
   </div>
   <div class="panel" id="board"></div>
@@ -423,36 +369,27 @@
 <div id="feed"></div>
 <div id="center-msg"></div>
 
+<!-- หน้าต่างประกาศผู้ชนะเมื่อจบ 2 ใน 3 -->
+<div id="win-overlay" class="hidden">
+  <div class="win-card">
+    <h2>🏆 จบการแข่งขัน!</h2>
+    <div class="win-name" id="win-player-name">-</div>
+    <div class="win-sub">เป็นผู้ชนะ (ครบ 2 ใน 3 รอบ)</div>
+    <div class="win-actions">
+      <button type="button" id="btn-win-rematch" class="btn-start">⚔️ เล่นใหม่อีกครั้ง</button>
+      <button type="button" id="btn-win-lobby" class="btn-online">🏠 กลับหน้าเมนู</button>
+    </div>
+  </div>
+</div>
+
 <div id="controls" class="hidden">
   <div id="stick"><div id="knob"></div></div>
-  <button type="button" id="btn-auto" class="hud-btn">🤖 Auto: ปิด</button>
+  <button type="button" id="btn-auto-float">🤖 Auto: ปิด</button>
   <div id="btns">
     <button type="button" id="btn-ult" class="btn locked">⚡<br>0%</button>
     <button type="button" id="btn-dash" class="btn">💨<br>แดช</button>
     <button type="button" id="btn-jump" class="btn">🪶<br>โดดตีปีก</button>
     <button type="button" id="btn-attack" class="btn">⚔️<br>โจมตี</button>
-  </div>
-</div>
-
-<!-- ปุ่มและหน้าต่าง Dev Mode (ซ่อนไว้เป็นค่าเริ่มต้น) -->
-<button type="button" id="btn-dev-toggle" class="hidden" title="เปิดเมนูผู้พัฒนา">🛠 DEV</button>
-<div id="dev-panel" class="hidden">
-  <h3>
-    <span>🛠 เมนูผู้พัฒนา (Dev Panel)</span>
-    <button type="button" id="btn-dev-close" class="dev-close">ปิด</button>
-  </h3>
-  <div id="dev-status">พร้อมใช้งาน</div>
-  <div class="dev-grid">
-    <button type="button" id="dev-add-coins" class="dev-btn warn">+500 💰 เงิน</button>
-    <button type="button" id="dev-add-exp" class="dev-btn info">+100 ⭐ EXP</button>
-    <button type="button" id="dev-max-care" class="dev-btn good">✨ อิ่ม/สุข 100%</button>
-    <button type="button" id="dev-reset-care-cd" class="dev-btn">⏱ รีเซ็ตคูลดาวน์เลี้ยง</button>
-    <button type="button" id="dev-full-hp" class="dev-btn good">❤️ เลือดเต็ม (บอท)</button>
-    <button type="button" id="dev-full-ult" class="dev-btn info">⚡ Ult 100% (บอท)</button>
-    <button type="button" id="dev-god-mode" class="dev-btn warn">🛡 อมตะ: ปิด</button>
-    <button type="button" id="dev-kill-bot" class="dev-btn danger">💥 ฆ่าบอททันที</button>
-    <button type="button" id="dev-win-now" class="dev-btn good">🏆 ชนะรอบนี้ (บอท)</button>
-    <button type="button" id="dev-reset-save" class="dev-btn danger">🗑 รีเซ็ตเซฟทั้งหมด</button>
   </div>
 </div>
 
@@ -462,11 +399,28 @@
 
   const ARENA_R = 10.0;
   const CFG = {
-    arenaR: ARENA_R, gravity: -24, attackSlow: 0.35, knockFriction: 4,
-    jumpAtkRange: 2.6, jumpAtkDmgMul: 0.55, jumpAtkKnock: 8.5, jumpAtkUp: 3.5,
-    dashDur: 0.25, dashCd: 1.8, dashSpeed: 19,
-    ultMax: 100, ultRange: 4.4, ultDmg: 42, ultKnock: 18, ultUp: 7.5,
-    respawn: 2, fallY: -4, winKills: 2, roundEndDelay: 6, creditWindow: 5, maxPlayers: 4,
+    arenaR: ARENA_R,
+    gravity: -24,
+    attackSlow: 0.35,
+    knockFriction: 4,
+    jumpAtkRange: 2.6,
+    jumpAtkDmgMul: 0.55,
+    jumpAtkKnock: 8.5,
+    jumpAtkUp: 3.5,
+    dashDur: 0.25,
+    dashCd: 1.8,
+    dashSpeed: 19,
+    ultMax: 100,
+    ultRange: 4.4,
+    ultDmg: 42,
+    ultKnock: 18,
+    ultUp: 7.5,
+    respawn: 2,
+    fallY: -4,
+    winKills: 2,
+    roundEndDelay: 6,
+    creditWindow: 5,
+    maxPlayers: 4,
   };
 
   const BREEDS = {
@@ -483,31 +437,24 @@
   const MASK_COLORS = ['', '#111111', '#dc2626', '#0ea5e9', '#16a34a', '#f59e0b', '#ec4899', '#8b5cf6'];
   const CustomStyle = {
     bodyColor: '', maskColor: '', acc: 'none',
-    init() { try { const d = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}'); this.bodyColor = d.bodyColor || ''; this.maskColor = d.maskColor || ''; this.acc = d.acc || 'none'; } catch (e) {} },
-    save() { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ bodyColor: this.bodyColor, maskColor: this.maskColor, acc: this.acc })); } catch (e) {} },
+    init() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_KEY);
+        if (raw) { const d = JSON.parse(raw); this.bodyColor = d.bodyColor || ''; this.maskColor = d.maskColor || ''; this.acc = d.acc || 'none'; }
+      } catch (e) {}
+    },
+    save() {
+      try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ bodyColor: this.bodyColor, maskColor: this.maskColor, acc: this.acc })); } catch (e) {}
+    },
   };
   CustomStyle.init();
 
   const CARE_KEY = 'chicken-arena-care-v1';
   const CARE_CD = { feed: 20000, play: 25000, heal: 120000 };
-  const CARE_COST = { feed: 20, play: 15, heal: 40 };
   const CareSystem = {
     data: {},
-    coins: 100,
     init() {
-      try {
-        const raw = localStorage.getItem(CARE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (typeof parsed.coins === 'number') {
-            this.coins = parsed.coins;
-            this.data = parsed.breeds || {};
-          } else {
-            this.data = parsed || {};
-            this.coins = 100;
-          }
-        }
-      } catch (e) { this.data = {}; this.coins = 100; }
+      try { const raw = localStorage.getItem(CARE_KEY); if (raw) this.data = JSON.parse(raw); } catch (e) { this.data = {}; }
       const now = Date.now();
       for (const k of BREED_KEYS) {
         if (!this.data[k]) this.data[k] = { petName: '', level: 1, exp: 0, hunger: 85, mood: 85, updatedAt: now, lastFeedAt: 0, lastPlayAt: 0, lastHealAt: 0 };
@@ -515,15 +462,7 @@
       }
       this.save();
     },
-    save() {
-      try {
-        localStorage.setItem(CARE_KEY, JSON.stringify({ coins: this.coins, breeds: this.data }));
-      } catch (e) {}
-    },
-    addCoins(amount) {
-      this.coins = Math.max(0, Math.round(this.coins + amount));
-      this.save();
-    },
+    save() { try { localStorage.setItem(CARE_KEY, JSON.stringify(this.data)); } catch (e) {} },
     _decay(breedId, now = Date.now()) {
       const st = this.data[breedId]; if (!st) return;
       const sec = Math.max(0, (now - (st.updatedAt || now)) / 1000);
@@ -533,7 +472,7 @@
       st.updatedAt = now;
     },
     get(breedId) { this._decay(breedId); return this.data[breedId]; },
-    setPetName(breedId, petName) { this.get(breedId).petName = String(petName || '').trim().slice(0, 12); this.save(); },
+    setPetName(breedId, petName) { const st = this.get(breedId); st.petName = String(petName || '').trim().slice(0, 12); this.save(); },
     cdLeft(breedId, action) {
       const st = this.get(breedId);
       const key = action === 'feed' ? 'lastFeedAt' : action === 'play' ? 'lastPlayAt' : 'lastHealAt';
@@ -561,48 +500,36 @@
     feed(breedId) {
       const cd = this.cdLeft(breedId, 'feed'); if (cd > 0) return { ok: false, msg: `รอให้อาหารอีก ${cd} วินาที` };
       const st = this.get(breedId); if (st.hunger >= 90) return { ok: false, msg: '🌾 ไก่อิ่มแล้ว!' };
-      if (this.coins < CARE_COST.feed) return { ok: false, msg: `💰 เงินไม่พอ! ต้องใช้ ${CARE_COST.feed} เหรียญ` };
-      this.coins -= CARE_COST.feed;
       st.hunger = Math.min(100, st.hunger + 26); st.mood = Math.min(100, st.mood + 5); st.lastFeedAt = Date.now();
-      const up = this.addExp(breedId, 5); return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : `🌾 ให้อาหารแล้ว (-${CARE_COST.feed}💰, +5 EXP)` };
+      const up = this.addExp(breedId, 5);
+      return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : '🌾 ให้อาหารแล้ว (+5 EXP)' };
     },
     play(breedId) {
       const cd = this.cdLeft(breedId, 'play'); if (cd > 0) return { ok: false, msg: `รอเล่นด้วยอีก ${cd} วินาที` };
-      const st = this.get(breedId); if (st.hunger < 25) return { ok: false, msg: '😕 ไก่หิวเกินไป' };
+      const st = this.get(breedId); if (st.hunger < 25) return { ok: false, msg: '😕 ไก่หิวเกินไป ไม่มีแรงเล่น' };
       if (st.mood >= 90) return { ok: false, msg: '😊 ไก่ร่าเริงเต็มที่แล้ว!' };
-      if (this.coins < CARE_COST.play) return { ok: false, msg: `💰 เงินไม่พอ! ต้องใช้ ${CARE_COST.play} เหรียญ` };
-      this.coins -= CARE_COST.play;
       st.mood = Math.min(100, st.mood + 24); st.hunger = Math.max(0, st.hunger - 10); st.lastPlayAt = Date.now();
-      const up = this.addExp(breedId, 10); return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : `🎾 เล่นด้วยกันแล้ว (-${CARE_COST.play}💰, +10 EXP)` };
+      const up = this.addExp(breedId, 10);
+      return { ok: true, up, msg: up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : '🎾 เล่นด้วยกันแล้ว (+10 EXP)' };
     },
     heal(breedId) {
       const cd = this.cdLeft(breedId, 'heal'); if (cd > 0) return { ok: false, msg: `รอรักษาอีก ${cd} วินาที` };
       const st = this.get(breedId); if (st.hunger >= 60 && st.mood >= 70) return { ok: false, msg: '✨ ไก่แข็งแรงดีอยู่แล้ว' };
-      if (this.coins < CARE_COST.heal) return { ok: false, msg: `💰 เงินไม่พอ! ต้องใช้ ${CARE_COST.heal} เหรียญ` };
-      this.coins -= CARE_COST.heal;
       st.hunger = Math.min(100, Math.max(st.hunger, 65)); st.mood = Math.min(100, Math.max(st.mood, 75)); st.lastHealAt = Date.now();
-      this.save(); return { ok: true, msg: `💊 รักษาเรียบร้อย! (-${CARE_COST.heal}💰)` };
+      this.save(); return { ok: true, msg: '💊 รักษาเรียบร้อย!' };
     },
-    onKillReward(breedId, isOnline) {
-      const coinGain = isOnline ? 25 : 12;
-      const expGain = isOnline ? 20 : 10;
-      this.coins += coinGain;
-      const up = this.addExp(breedId, expGain);
-      return { coinGain, expGain, up, level: this.get(breedId).level };
-    },
-    onMatchEvent(breedId, won, isOnline = false) {
-      const st = this.get(breedId);
-      const gain = isOnline ? (won ? 90 : 40) : (won ? 60 : 25);
-      const coinGain = isOnline ? (won ? 120 : 50) : (won ? 70 : 30);
-      this.coins += coinGain;
+    onMatchEvent(breedId, won) {
+      const st = this.get(breedId), gain = won ? 60 : 25;
       st.hunger = Math.max(0, st.hunger - (won ? 8 : 12)); st.mood = Math.max(0, st.mood + (won ? 10 : -8));
       const up = this.addExp(breedId, gain);
-      return { up, gain, coinGain, level: st.level };
+      return { up, gain, level: st.level };
     },
   };
   CareSystem.init();
 
-  const TOP_Y = -1.4, BASE_Y = TOP_Y + 1.3;
+  const TOP_Y = -1.4;
+  const BASE_Y = TOP_Y + 1.3;
+
   function getWsUrl() {
     const host = location.host || '';
     if (!host || location.protocol === 'blob:' || location.protocol === 'file:') return '';
@@ -611,20 +538,31 @@
 
   const SFX = (() => {
     let ctx = null, muted = false;
-    function ensure() { if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
+    function ensure() {
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
     function tone(type, f1, f2, dur, vol) {
-      if (muted) return; const c = ensure(); if (!c) return;
+      if (muted) return;
+      const c = ensure(); if (!c) return;
       const osc = c.createOscillator(), g = c.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(f1, c.currentTime); osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), c.currentTime + dur);
+      osc.type = type; osc.frequency.setValueAtTime(f1, c.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), c.currentTime + dur);
       g.gain.setValueAtTime(vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
       osc.connect(g); g.connect(c.destination); osc.start(); osc.stop(c.currentTime + dur);
     }
     return {
-      toggleMute() { muted = !muted; return muted; }, unlock: () => ensure(),
-      jump: () => tone('sine', 260, 560, 0.14, 0.12), swing: () => tone('triangle', 420, 180, 0.1, 0.1),
-      dash: () => tone('sine', 620, 160, 0.16, 0.11), dodge: () => tone('sine', 780, 1240, 0.12, 0.09),
-      hit: () => tone('square', 220, 75, 0.12, 0.14), ult: () => { tone('sawtooth', 180, 720, 0.25, 0.14); tone('square', 440, 120, 0.3, 0.12); },
-      fall: () => tone('sawtooth', 320, 65, 0.35, 0.12), win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone('triangle', f, f * 1.02, 0.22, 0.14), i * 110)); },
+      toggleMute() { muted = !muted; return muted; },
+      unlock: () => ensure(),
+      jump: () => tone('sine', 260, 560, 0.14, 0.12),
+      swing: () => tone('triangle', 420, 180, 0.1, 0.1),
+      dash: () => tone('sine', 620, 160, 0.16, 0.11),
+      dodge: () => tone('sine', 780, 1240, 0.12, 0.09),
+      hit: () => tone('square', 220, 75, 0.12, 0.14),
+      ult: () => { tone('sawtooth', 180, 720, 0.25, 0.14); tone('square', 440, 120, 0.3, 0.12); },
+      fall: () => tone('sawtooth', 320, 65, 0.35, 0.12),
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone('triangle', f, f * 1.02, 0.22, 0.14), i * 110)); },
     };
   })();
 
@@ -647,10 +585,11 @@
       const displayName = id === 1 && b.petName && b.petName !== b.name ? `${b.petName} (${name})` : name;
       return {
         id, name: displayName, breed: b.id, color: b.bodyColor, stats: b, x, y: 0, z, vy: 0, ry,
-        ix: 0, iz: 0, kx: 0, kz: 0, onGround: true, hp: b.maxHp, maxHp: b.maxHp, ult: 0, buffT: 0,
-        ninjaCritT: 0,
-        kills: 0, deaths: 0, dead: false, respawnT: 0, cd: 0, atk: null, dashCd: 0, dashT: 0, dashDx: 0, dashDz: 0,
-        pendingJump: false, pendingAttack: false, pendingDash: false, pendingUlt: false, lastHitBy: null, lastHitAt: 0,
+        ix: 0, iz: 0, kx: 0, kz: 0, onGround: true,
+        hp: b.maxHp, maxHp: b.maxHp, ult: 0, buffT: 0, ninjaCritT: 0, kills: 0, deaths: 0,
+        dead: false, respawnT: 0, cd: 0, atk: null, dashCd: 0, dashT: 0, dashDx: 0, dashDz: 0,
+        pendingJump: false, pendingAttack: false, pendingDash: false, pendingUlt: false,
+        lastHitBy: null, lastHitAt: 0,
       };
     }
     _respawn(p) {
@@ -658,7 +597,13 @@
       Object.assign(p, { x: Math.cos(a) * 4.5, y: 0, z: Math.sin(a) * 4.5, vy: 0, kx: 0, kz: 0, onGround: true, hp: b.maxHp, maxHp: b.maxHp, dead: false, atk: null, cd: 0, dashCd: 0, dashT: 0, buffT: 0, ninjaCritT: 0, pendingDash: false, pendingUlt: false });
     }
     setInput(id, x, z) { const p = this.players.get(id); if (!p) return; const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } p.ix = x; p.iz = z; }
-    sendAction(id, a) { const p = this.players.get(id); if (!p) return; if (a === 'jump') p.pendingJump = true; else if (a === 'attack') p.pendingAttack = true; else if (a === 'dash') p.pendingDash = true; else if (a === 'ult') p.pendingUlt = true; }
+    sendAction(id, action) {
+      const p = this.players.get(id); if (!p) return;
+      if (action === 'jump') p.pendingJump = true;
+      else if (action === 'attack') p.pendingAttack = true;
+      else if (action === 'dash') p.pendingDash = true;
+      else if (action === 'ult') p.pendingUlt = true;
+    }
     _killPlayer(p, killerId, cause) {
       if (p.dead) return;
       p.dead = true; p.hp = 0; p.atk = null; p.deaths++; p.respawnT = CFG.respawn;
@@ -669,9 +614,17 @@
         const killer = this.players.get(by);
         if (killer) {
           killer.kills++;
-          killer.hp = killer.maxHp; // รีเลือดเต็มให้ผู้ชนะเมื่อกำจัดคู่ต่อสู้ได้
+          killer.hp = killer.maxHp; // รีเลือดเต็มให้ผู้ชนะ
           killer.ult = Math.min(CFG.ultMax, killer.ult + 35);
-          if (killer.kills >= CFG.winKills) { this.phase = 'over'; this.winner = killer.name; this.overT = CFG.roundEndDelay; this.events.push({ k: 'win', winner: killer.name }); }
+          if (killer.kills >= CFG.winKills) {
+            this.phase = 'over'; this.winner = killer.name; this.overT = 0;
+            for (const pl of this.players.values()) {
+              pl.ix = 0; pl.iz = 0; pl.kx = 0; pl.kz = 0;
+              pl.atk = null; pl.dashT = 0;
+              pl.pendingJump = false; pl.pendingAttack = false; pl.pendingDash = false; pl.pendingUlt = false;
+            }
+            this.events.push({ k: 'win', winner: killer.name });
+          }
         }
       }
     }
@@ -685,7 +638,8 @@
         if (d === 0 || d > b.attackRange) continue;
         if (b.attackCos > -0.99 && (dx * fx + dz * fz) / d < b.attackCos) continue;
         if (o.dashT > 0) { this.events.push({ k: 'dodge', id: o.id }); continue; }
-        o.hp -= Math.round(b.damage * dmgMult); o.kx = (dx / d) * b.knock * dmgMult; o.kz = (dz / d) * b.knock * dmgMult;
+        o.hp -= Math.round(b.damage * dmgMult);
+        o.kx = (dx / d) * b.knock * dmgMult; o.kz = (dz / d) * b.knock * dmgMult;
         o.vy = b.knockUp; o.onGround = false; o.lastHitBy = p.id; o.lastHitAt = this.now;
         p.ult = Math.min(CFG.ultMax, p.ult + 18); o.ult = Math.min(CFG.ultMax, o.ult + 10);
         if (isCrit) { p.ninjaCritT = 0; this.events.push({ k: 'pickup', id: p.id, text: '⚔️ คริติคอลเงา!' }); }
@@ -694,7 +648,8 @@
       }
     }
     _jumpWingAttack(p) {
-      const b = p.stats || getBreed(p.breed), dmg = Math.max(8, Math.round(b.damage * CFG.jumpAtkDmgMul * (p.buffT > 0 ? 1.3 : 1)));
+      const b = p.stats || getBreed(p.breed);
+      const dmg = Math.max(8, Math.round(b.damage * CFG.jumpAtkDmgMul * (p.buffT > 0 ? 1.3 : 1)));
       for (const o of this.players.values()) {
         if (o === p || o.dead) continue;
         const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
@@ -711,7 +666,7 @@
       const isNinja = p.breed === 'ninja';
       const uRange = isNinja ? CFG.ultRange + 1.2 : CFG.ultRange;
       const uDmg = isNinja ? Math.round(CFG.ultDmg * 1.25) : CFG.ultDmg;
-      if (isNinja) p.dashCd = 0; // ไก่นินจารีเซ็ตแดชทันทีเมื่อกด Ult
+      if (isNinja) p.dashCd = 0;
       this.events.push({ k: 'ult', id: p.id, x: p.x, z: p.z });
       for (const o of this.players.values()) {
         if (o === p || o.dead) continue;
@@ -728,26 +683,27 @@
     _stepBot(bot, target, dt) {
       if (bot.dead || this.phase !== 'playing') { bot.ix = 0; bot.iz = 0; return; }
       const b = getBreed(bot.breed);
-      const tune = { easy: { speed: 0.7, atk: 0.05, dash: 0.012, jump: 0.01, edgeR: 7.6, strafe: 0.35 }, normal: { speed: 0.92, atk: 0.14, dash: 0.04, jump: 0.03, edgeR: 8.4, strafe: 0.65 }, hard: { speed: 1.0, atk: 0.28, dash: 0.09, jump: 0.055, edgeR: 8.8, strafe: 0.85 } }[this.difficulty];
+      const tune = {
+        easy:   { speed: 0.7,  atk: 0.05, dash: 0.012, jump: 0.01,  edgeR: 7.6, strafe: 0.35 },
+        normal: { speed: 0.92, atk: 0.14, dash: 0.04,  jump: 0.03,  edgeR: 8.4, strafe: 0.65 },
+        hard:   { speed: 1.0,  atk: 0.28, dash: 0.09,  jump: 0.055, edgeR: 8.8, strafe: 0.85 },
+      }[this.difficulty];
       const distC = Math.hypot(bot.x, bot.z);
-      if (distC > CFG.arenaR - 1.2) { bot.ix = (-bot.x / distC) * tune.speed; bot.iz = (-bot.z / distC) * tune.speed; if (bot.onGround && Math.random() < 0.15) bot.pendingJump = true; return; }
+      if (distC > CFG.arenaR - 1.2) {
+        bot.ix = (-bot.x / distC) * tune.speed; bot.iz = (-bot.z / distC) * tune.speed;
+        if (bot.onGround && Math.random() < 0.15) bot.pendingJump = true;
+        return;
+      }
       if (!target || target.dead) { bot.ix = 0; bot.iz = 0; return; }
       const dx = target.x - bot.x, dz = target.z - bot.z, d = Math.hypot(dx, dz) || 0.001;
       if (bot.ult >= CFG.ultMax && d < CFG.ultRange - 0.4) { bot.pendingUlt = true; return; }
-      if (bot.dashCd <= 0 && bot.dashT <= 0 && ((target.atk && d < 3.6 && Math.random() < tune.dash * 4) || (d > 4.6 && d < 8.0 && Math.random() < tune.dash))) { bot.ry = target.atk ? Math.atan2(-dz, dx) : Math.atan2(dx, dz); bot.pendingDash = true; }
-      let goalX = target.x, goalZ = target.z, chasingItem = false;
-      if (this.items.length > 0 && (bot.hp < bot.maxHp * 0.65 || d > 4.2)) {
-        let bestIt = null, bestD = 999;
-        for (const it of this.items) { if (it.kind === 'heal' && bot.hp > bot.maxHp * 0.88) continue; const id = Math.hypot(it.x - bot.x, it.z - bot.z); if (id < bestD) { bestD = id; bestIt = it; } }
-        if (bestIt && bestD < 6.5) { goalX = bestIt.x; goalZ = bestIt.z; chasingItem = true; }
+      if (bot.dashCd <= 0 && bot.dashT <= 0 && ((target.atk && d < 3.6 && Math.random() < tune.dash * 4) || (d > 4.6 && d < 8.0 && Math.random() < tune.dash))) {
+        bot.ry = target.atk ? Math.atan2(-dz, dx) : Math.atan2(dx, dz); bot.pendingDash = true;
       }
       this.botMem.strafeT -= dt;
       if (this.botMem.strafeT <= 0) { this.botMem.strafeT = 0.65 + Math.random() * 0.85; this.botMem.strafeDir = Math.random() < 0.5 ? -1 : 1; }
-      const gx = goalX - bot.x, gz = goalZ - bot.z, gd = Math.hypot(gx, gz) || 0.001;
-      let mx, mz;
-      if (chasingItem) { mx = gx / gd; mz = gz / gd; }
-      else if (d > b.attackRange * 0.78) { mx = dx / d + (-dz / d) * this.botMem.strafeDir * tune.strafe * 0.65; mz = dz / d + (dx / d) * this.botMem.strafeDir * tune.strafe * 0.65; }
-      else { mx = (-dz / d) * this.botMem.strafeDir * tune.strafe + (bot.cd > 0.2 ? -dx / d * 0.55 : dx / d * 0.25); mz = (dx / d) * this.botMem.strafeDir * tune.strafe + (bot.cd > 0.2 ? -dz / d * 0.55 : dz / d * 0.25); }
+      let mx = dx / d + (-dz / d) * this.botMem.strafeDir * tune.strafe * 0.65;
+      let mz = dz / d + (dx / d) * this.botMem.strafeDir * tune.strafe * 0.65;
       if (Math.hypot(bot.x + mx, bot.z + mz) > tune.edgeR) { mx = -bot.x / (distC || 1); mz = -bot.z / (distC || 1); }
       if (bot.onGround && d <= CFG.jumpAtkRange + 0.4 && Math.random() < tune.jump) bot.pendingJump = true;
       if (d <= b.attackRange * 0.98 && bot.cd <= 0 && Math.random() < tune.atk) { bot.ry = Math.atan2(dx, dz); bot.pendingAttack = true; }
@@ -762,13 +718,15 @@
       p.pendingUlt = false;
       p.dashCd = Math.max(0, p.dashCd - dt);
       if (p.pendingDash && this.phase === 'playing' && p.dashCd <= 0 && p.dashT <= 0) {
-        const l = Math.hypot(p.ix, p.iz); p.dashDx = l > 0.1 ? p.ix / l : Math.sin(p.ry); p.dashDz = l > 0.1 ? p.iz / l : Math.cos(p.ry);
+        const l = Math.hypot(p.ix, p.iz);
+        p.dashDx = l > 0.1 ? p.ix / l : Math.sin(p.ry); p.dashDz = l > 0.1 ? p.iz / l : Math.cos(p.ry);
         p.ry = Math.atan2(p.dashDx, p.dashDz); p.dashT = CFG.dashDur;
         p.dashCd = p.breed === 'ninja' ? 1.2 : CFG.dashCd;
-        if (p.breed === 'ninja') p.ninjaCritT = 1.5; // แดชแล้วตีแรง 1.5x ใน 1.5 วิ
+        if (p.breed === 'ninja') p.ninjaCritT = 1.5;
         p.atk = null; this.events.push({ k: 'dash', id: p.id });
       }
-      p.pendingDash = false; if (p.dashT > 0) p.dashT = Math.max(0, p.dashT - dt);
+      p.pendingDash = false;
+      if (p.dashT > 0) p.dashT = Math.max(0, p.dashT - dt);
       p.cd = Math.max(0, p.cd - dt);
       if (p.pendingAttack && this.phase === 'playing' && p.cd <= 0 && !p.atk && p.dashT <= 0) {
         p.atk = { t: 0, hit: false }; p.cd = b.attackCd;
@@ -776,22 +734,49 @@
         this.events.push({ k: 'swing', id: p.id });
       }
       p.pendingAttack = false;
-      if (p.atk) { p.atk.t += dt; if (!p.atk.hit && p.atk.t >= b.attackHitAt) { p.atk.hit = true; this._attackHits(p); } if (p.atk && p.atk.t >= b.attackDur) p.atk = null; }
+      if (p.atk) {
+        p.atk.t += dt;
+        if (!p.atk.hit && p.atk.t >= b.attackHitAt) { p.atk.hit = true; this._attackHits(p); }
+        if (p.atk && p.atk.t >= b.attackDur) p.atk = null;
+      }
       if (p.dashT > 0) { p.x += (p.dashDx * CFG.dashSpeed + p.kx * 0.25) * dt; p.z += (p.dashDz * CFG.dashSpeed + p.kz * 0.25) * dt; }
-      else { if (Math.hypot(p.ix, p.iz) > 0.1) p.ry = Math.atan2(p.ix, p.iz); const mul = p.atk ? CFG.attackSlow : 1; p.x += (p.ix * b.walkSpeed * mul + p.kx) * dt; p.z += (p.iz * b.walkSpeed * mul + p.kz) * dt; }
+      else {
+        if (Math.hypot(p.ix, p.iz) > 0.1) p.ry = Math.atan2(p.ix, p.iz);
+        const mul = p.atk ? CFG.attackSlow : 1;
+        p.x += (p.ix * b.walkSpeed * mul + p.kx) * dt; p.z += (p.iz * b.walkSpeed * mul + p.kz) * dt;
+      }
       const f = Math.max(0, 1 - CFG.knockFriction * dt); p.kx *= f; p.kz *= f;
       if (p.pendingJump && p.onGround) { p.vy = b.jumpVel; p.onGround = false; this.events.push({ k: 'jump', id: p.id }); this._jumpWingAttack(p); }
-      p.pendingJump = false; p.vy += CFG.gravity * dt; p.y += p.vy * dt;
+      p.pendingJump = false;
+      p.vy += CFG.gravity * dt; p.y += p.vy * dt;
       const rr = Math.hypot(p.x, p.z), cageR = CFG.arenaR - 0.55;
-      if (rr > cageR && p.y < 1.35) { const nx = p.x / (rr || 1), nz = p.z / (rr || 1); p.x = nx * cageR; p.z = nz * cageR; const vn = p.kx * nx + p.kz * nz; if (vn > 0) { p.kx -= 1.35 * vn * nx; p.kz -= 1.35 * vn * nz; } }
-      if (p.y <= 0 && Math.hypot(p.x, p.z) <= CFG.arenaR) { p.y = 0; p.vy = 0; p.onGround = true; } else p.onGround = false;
+      if (rr > cageR && p.y < 1.35) {
+        const nx = p.x / (rr || 1), nz = p.z / (rr || 1);
+        p.x = nx * cageR; p.z = nz * cageR;
+        const vn = p.kx * nx + p.kz * nz;
+        if (vn > 0) { p.kx -= 1.35 * vn * nx; p.kz -= 1.35 * vn * nz; }
+      }
+      if (p.y <= 0 && Math.hypot(p.x, p.z) <= CFG.arenaR) { p.y = 0; p.vy = 0; p.onGround = true; } else { p.onGround = false; }
       if (p.y < CFG.fallY) this._killPlayer(p, null, 'fall');
     }
     step(dt) {
       this.now += dt; this.events = [];
-      if (this.phase === 'over') { this.overT -= dt; if (this.overT <= 0) { this.phase = 'playing'; this.winner = null; for (const p of this.players.values()) { p.kills = 0; p.deaths = 0; this._respawn(p); } } }
+      if (this.phase === 'over') {
+        return {
+          t: 'state', ph: this.phase, winner: this.winner, overT: 0, ev: this.events, items: this.items,
+          p: [...this.players.values()].map((p) => ({
+            id: p.id, name: p.name, breed: p.breed, color: p.color, x: p.x, y: p.y, z: p.z, ry: p.ry,
+            hp: Math.max(0, Math.round(p.hp)), maxHp: p.maxHp, ult: p.ult, k: p.kills, d: p.deaths, dead: p.dead, dashCd: p.dashCd,
+            st: p.dead ? 'dead' : 'idle', at: 0,
+          })),
+        };
+      }
       this.itemTimer -= dt;
-      if (this.itemTimer <= 0 && this.items.length < 2) { this.itemTimer = 10; const a = Math.random() * Math.PI * 2, r = Math.random() * 5.5; this.items.push({ id: Math.random().toString(36).slice(2, 7), kind: Math.random() < 0.5 ? 'heal' : 'fury', x: Math.cos(a) * r, z: Math.sin(a) * r }); }
+      if (this.itemTimer <= 0 && this.items.length < 2) {
+        this.itemTimer = 10;
+        const a = Math.random() * Math.PI * 2, r = Math.random() * 5.5;
+        this.items.push({ id: Math.random().toString(36).slice(2, 7), kind: Math.random() < 0.5 ? 'heal' : 'fury', x: Math.cos(a) * r, z: Math.sin(a) * r });
+      }
       const human = this.players.get(1), bot = this.players.get(2);
       if (bot && human) this._stepBot(bot, human, dt);
       for (const p of this.players.values()) {
@@ -808,7 +793,7 @@
         }
       }
       return {
-        t: 'state', ph: this.phase, winner: this.winner, overT: Math.max(0, this.overT), ev: this.events, items: this.items,
+        t: 'state', ph: this.phase, winner: this.winner, overT: 0, ev: this.events, items: this.items,
         p: [...this.players.values()].map((p) => ({
           id: p.id, name: p.name, breed: p.breed, color: p.color, x: p.x, y: p.y, z: p.z, ry: p.ry,
           hp: Math.max(0, Math.round(p.hp)), maxHp: p.maxHp, ult: p.ult, k: p.kills, d: p.deaths, dead: p.dead, dashCd: p.dashCd,
@@ -824,14 +809,19 @@
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   canvasWrap.appendChild(renderer.domElement);
 
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbae6fd); scene.fog = new THREE.Fog(0xbae6fd, 30, 80);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xbae6fd);
+  scene.fog = new THREE.Fog(0xbae6fd, 40, 110);
   const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
   scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.85); sun.position.set(6, 14, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); scene.add(sun);
-  const fillLight = new THREE.DirectionalLight(0xffeedd, 0.35); fillLight.position.set(-5, 4, -6); scene.add(fillLight);
+  const sun = new THREE.DirectionalLight(0xffffff, 0.85);
+  sun.position.set(6, 14, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); scene.add(sun);
+  const fillLight = new THREE.DirectionalLight(0xffeedd, 0.35);
+  fillLight.position.set(-5, 4, -6); scene.add(fillLight);
 
   const grass = new THREE.Mesh(new THREE.CylinderGeometry(ARENA_R, ARENA_R - 0.4, 0.4, 56), new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.9 }));
   grass.position.y = -1.6; grass.receiveShadow = true; scene.add(grass);
@@ -840,7 +830,6 @@
   const sea = new THREE.Mesh(new THREE.CircleGeometry(85, 48), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 }));
   sea.rotation.x = -Math.PI / 2; sea.position.y = -12; scene.add(sea);
 
-  // ขอบกรงสังเวียนไก่ชน
   const postMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
   const railMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.75 });
   const cageR = ARENA_R - 0.2;
@@ -858,78 +847,29 @@
   function buildChicken(bodyHex, breedId = 'ninja', style = null) {
     const b = getBreed(breedId), group = new THREE.Group(), bodyRoot = new THREE.Group();
     bodyRoot.scale.setScalar(b.scale); group.add(bodyRoot);
-    const useBody = (style && style.bodyColor) || bodyHex || b.bodyColor;
-    const useMask = (style && style.maskColor) || b.maskColor;
-    const useAcc = (style && style.acc) || 'none';
-    const bodyMat = new THREE.MeshStandardMaterial({ color: useBody, roughness: 0.45, metalness: 0.05 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: (style && style.bodyColor) || bodyHex || b.bodyColor, roughness: 0.45 });
     const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
     const pupilMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.1 });
-    const maskMat = new THREE.MeshStandardMaterial({ color: useMask, roughness: 0.75 });
+    const maskMat = new THREE.MeshStandardMaterial({ color: (style && style.maskColor) || b.maskColor, roughness: 0.75 });
     const combMat = new THREE.MeshStandardMaterial({ color: b.combColor, roughness: 0.35 });
     const beakMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 });
     const legMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 });
-
-    const body = makeMesh(new THREE.SphereGeometry(1, 24, 24), bodyMat, 0, -0.05, 0); body.scale.set(breedId === 'fighter' ? 1.05 : 0.95, 0.88, 1.2); bodyRoot.add(body);
-    const belly = makeMesh(new THREE.SphereGeometry(0.85, 18, 18), bodyMat, 0, -0.25, -0.15); belly.scale.set(1.05, 0.75, 0.9); bodyRoot.add(belly);
+    const body = makeMesh(new THREE.SphereGeometry(1, 20, 20), bodyMat, 0, -0.05, 0);
+    body.scale.set(breedId === 'fighter' ? 1.05 : 0.95, 0.88, 1.2); bodyRoot.add(body);
     const head = new THREE.Group(); head.position.set(0, 0.45, 0.52); bodyRoot.add(head);
-    const skull = makeMesh(new THREE.SphereGeometry(0.68, 24, 24), bodyMat); skull.scale.set(0.96, 1.05, 1.02); head.add(skull);
-    const mask = makeMesh(new THREE.CylinderGeometry(0.68, 0.7, 0.46, 24), maskMat, 0, 0.08, 0.02); mask.scale.set(0.98, 1, 1.04); mask.rotation.x = 0.08; head.add(mask);
-
-    const ribbonGeo = new THREE.ConeGeometry(0.14, 1.8, 10);
-    const ribbon1 = makeMesh(ribbonGeo, maskMat, -0.08, 0.18, -1.2); ribbon1.scale.set(0.25, 1, 1.4); ribbon1.rotation.x = -Math.PI / 2 - 0.12; head.add(ribbon1);
-    const ribbon2 = makeMesh(ribbonGeo, maskMat, 0.08, 0.02, -1.1); ribbon2.scale.set(0.25, 0.9, 1.2); ribbon2.rotation.x = -Math.PI / 2 + 0.08; head.add(ribbon2);
-
-    [-1, 1].forEach((side) => {
-      const eye = makeMesh(new THREE.SphereGeometry(0.24, 16, 16), eyeMat, side * 0.18, 0.15, 0.62); eye.scale.set(0.85, 1.15, 0.6); eye.castShadow = false; head.add(eye);
-      const pupil = makeMesh(new THREE.SphereGeometry(0.075, 12, 12), pupilMat, side * 0.16, 0.16, 0.75); pupil.castShadow = false; head.add(pupil);
+    const skull = makeMesh(new THREE.SphereGeometry(0.68, 20, 20), bodyMat); skull.scale.set(0.96, 1.05, 1.02); head.add(skull);
+    const mask = makeMesh(new THREE.CylinderGeometry(0.68, 0.7, 0.46, 20), maskMat, 0, 0.08, 0.02); mask.scale.set(0.98, 1, 1.04); head.add(mask);
+    [-1, 1].forEach((s) => {
+      const eye = makeMesh(new THREE.SphereGeometry(0.24, 12, 12), eyeMat, s * 0.18, 0.15, 0.62); eye.scale.set(0.85, 1.15, 0.6); eye.castShadow = false; head.add(eye);
+      const pupil = makeMesh(new THREE.SphereGeometry(0.075, 10, 10), pupilMat, s * 0.16, 0.16, 0.75); pupil.castShadow = false; head.add(pupil);
     });
-
-    const combGroup = new THREE.Group(); combGroup.position.set(0, 0.62, -0.05);
-    if (breedId === 'silkie') {
-      const puffMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.9 });
-      [{ x: 0, y: 0.2, z: 0.05, r: 0.34 }, { x: 0.24, y: 0.12, z: -0.05, r: 0.26 }, { x: -0.24, y: 0.12, z: -0.05, r: 0.26 }].forEach((p) => combGroup.add(makeMesh(new THREE.SphereGeometry(p.r, 12, 12), puffMat, p.x, p.y, p.z)));
-    } else {
-      const boost = breedId === 'fighter' ? 1.35 : 1.0;
-      [{ r: 0.28, y: 0.28, z: 0.15, sy: 1.2 }, { r: 0.25, y: 0.16, z: -0.15, sy: 1.1 }].forEach((c) => { const lobe = makeMesh(new THREE.SphereGeometry(c.r, 14, 14), combMat, 0, c.y, c.z); lobe.scale.set(0.48, c.sy * boost, 1.0); lobe.rotation.x = -0.35; combGroup.add(lobe); });
-    }
-    head.add(combGroup);
-
-    const upperBeak = makeMesh(new THREE.ConeGeometry(0.18, 0.55, 12), beakMat, 0, -0.02, 0.85); upperBeak.rotation.x = Math.PI / 2 - 0.15; upperBeak.scale.set(1.1, 1, 0.55); head.add(upperBeak);
-    const lowerBeak = makeMesh(new THREE.ConeGeometry(0.15, 0.45, 12), beakMat, 0, -0.22, 0.78); lowerBeak.rotation.x = Math.PI / 2 + 0.55; lowerBeak.scale.set(1.0, 1, 0.45); head.add(lowerBeak);
-
-    const makeWing = (side) => {
-      const wing = new THREE.Group(); wing.position.set(side * 0.86, 0.15, -0.05);
-      [{ y: 0.15, z: -0.2, rx: -0.3 }, { y: 0.0, z: -0.32, rx: -0.7 }, { y: -0.15, z: -0.25, rx: -1.0 }].forEach((f) => { const feather = makeMesh(new THREE.SphereGeometry(0.22, 12, 12), bodyMat, side * 0.08, f.y, f.z); feather.scale.set(0.35, breedId === 'sky' ? 1.85 : 1.5, 0.85); feather.rotation.x = f.rx; wing.add(feather); });
-      return wing;
-    };
-    const wingL = makeWing(1), wingR = makeWing(-1); bodyRoot.add(wingL, wingR);
-
-    const tail = new THREE.Group(); tail.position.set(0, 0.15, -1.1);
-    const tailLen = breedId === 'sky' ? 2.1 : 1.3, tailMat = breedId === 'sky' ? combMat : bodyMat;
-    [{ x: 0, y: 0.22, z: -0.15, rx: -0.4 }, { x: 0.12, y: 0.05, z: -0.22, rx: -0.8 }, { x: -0.12, y: 0.05, z: -0.22, rx: -0.8 }].forEach((t) => { const puff = makeMesh(new THREE.SphereGeometry(0.24, 12, 12), tailMat, t.x, t.y, t.z); puff.scale.set(0.7, tailLen, 0.8); puff.rotation.x = t.rx; tail.add(puff); });
-    bodyRoot.add(tail);
-
-    const makeLeg = (xPos) => { const leg = new THREE.Group(); leg.position.set(xPos, -0.75, 0); leg.add(makeMesh(new THREE.CylinderGeometry(0.08, 0.07, 0.55, 8), legMat, 0, -0.25, 0)); return leg; };
-    const legL = makeLeg(0.32), legR = makeLeg(-0.32); bodyRoot.add(legL, legR);
-
-    if (useAcc === 'crown') {
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.65, roughness: 0.25 });
-      head.add(makeMesh(new THREE.CylinderGeometry(0.38, 0.32, 0.22, 10), goldMat, 0, 0.92, 0.02));
-      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; head.add(makeMesh(new THREE.ConeGeometry(0.1, 0.28, 6), goldMat, Math.cos(a) * 0.28, 1.12, 0.02 + Math.sin(a) * 0.28)); }
-    } else if (useAcc === 'hat') {
-      const hatMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
-      head.add(makeMesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 18), hatMat, 0, 0.82, 0.02));
-      head.add(makeMesh(new THREE.CylinderGeometry(0.38, 0.42, 0.48, 18), hatMat, 0, 1.08, 0.02));
-    } else if (useAcc === 'bunny') {
-      const earMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }), inMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.6 });
-      [-1, 1].forEach((side) => { const ear = makeMesh(new THREE.SphereGeometry(0.16, 12, 12), earMat, side * 0.26, 1.12, 0.0); ear.scale.set(0.65, 2.2, 0.5); head.add(ear); const inner = makeMesh(new THREE.SphereGeometry(0.09, 10, 10), inMat, side * 0.26, 1.12, 0.06); inner.scale.set(0.55, 1.7, 0.35); head.add(inner); });
-    } else if (useAcc === 'shades') {
-      head.add(makeMesh(new THREE.BoxGeometry(0.68, 0.22, 0.12), new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.1, metalness: 0.7 }), 0, 0.16, 0.72));
-    } else if (useAcc === 'halo') {
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 10, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a })); halo.rotation.x = Math.PI / 2; halo.position.set(0, 1.25, 0.0); head.add(halo);
-    }
-
-    return { group, bodyRoot, head, legL, legR, wingL, wingR, ribbon1, ribbon2, tail };
+    const comb = makeMesh(new THREE.SphereGeometry(0.28, 12, 12), combMat, 0, 0.88, 0.05); comb.scale.set(0.5, 1.2, 1.1); head.add(comb);
+    const beak = makeMesh(new THREE.ConeGeometry(0.18, 0.55, 10), beakMat, 0, -0.02, 0.85); beak.rotation.x = Math.PI / 2 - 0.15; head.add(beak);
+    const wingL = makeMesh(new THREE.SphereGeometry(0.26, 10, 10), bodyMat, 0.92, 0.12, -0.05); wingL.scale.set(0.35, 1.5, 0.9); bodyRoot.add(wingL);
+    const wingR = makeMesh(new THREE.SphereGeometry(0.26, 10, 10), bodyMat, -0.92, 0.12, -0.05); wingR.scale.set(0.35, 1.5, 0.9); bodyRoot.add(wingR);
+    const legL = makeMesh(new THREE.CylinderGeometry(0.08, 0.07, 0.65, 8), legMat, 0.32, -0.95, 0); bodyRoot.add(legL);
+    const legR = makeMesh(new THREE.CylinderGeometry(0.08, 0.07, 0.65, 8), legMat, -0.32, -0.95, 0); bodyRoot.add(legR);
+    return { group, bodyRoot, head, legL, legR, wingL, wingR };
   }
   function makeLabel(text) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -941,7 +881,8 @@
 
   const rigs = new Map();
   function createRig(p) {
-    const bId = p.breed || 'ninja', style = p.id === myId ? { bodyColor: CustomStyle.bodyColor, maskColor: CustomStyle.maskColor, acc: CustomStyle.acc } : null;
+    const bId = p.breed || 'ninja';
+    const style = p.id === myId ? { bodyColor: CustomStyle.bodyColor, maskColor: CustomStyle.maskColor, acc: CustomStyle.acc } : null;
     const rig = buildChicken(p.color, bId, style);
     const lbl = makeLabel(p.name); lbl.position.y = 2.15 * getBreed(bId).scale; rig.group.add(lbl);
     scene.add(rig.group);
@@ -950,62 +891,52 @@
   function clearRigs() { for (const r of rigs.values()) scene.remove(r.rig.group); rigs.clear(); }
 
   function animateRig(r, t) {
-    const { rig, st, breed } = r, b = getBreed(breed);
-    let legL = 0, legR = 0, headX = Math.sin(t * 3.5) * 0.05, wingZ = 0.06 + Math.sin(t * 2.4) * 0.06, bodyRotX = 0, bodyRotY = 0, bodyRotZ = 0, bodyY = Math.sin(t * 3.2) * 0.03;
-    if (st === 'run') { const s = Math.sin(t * 14); legL = s * 0.72; legR = -s * 0.72; bodyY = Math.abs(Math.cos(t * 14)) * 0.09; bodyRotZ = s * 0.08; bodyRotX = 0.12; headX = 0.18 + Math.sin(t * 28) * 0.08; wingZ = 0.25 + Math.abs(s) * 0.25; }
-    else if (st === 'air') { legL = 0.6; legR = -0.6; wingZ = 0.45 + Math.sin(t * 28) * 0.95; bodyRotX = -0.08; headX = -0.05; }
-    let wingL = wingZ, wingR = -wingZ;
-    if (st === 'dash') { bodyRotX = 0.42; bodyY = -0.18; headX = 0.25; wingL = 1.15; wingR = -1.15; legL = -0.9; legR = -0.6; }
-    else if (st === 'atk') {
-      const p = Math.min(1, r.at / b.attackDur);
-      if (breed === 'fighter') { const lift = Math.sin(p * Math.PI); bodyRotX = -0.68 * lift; bodyY = 0.38 * lift; legL = -1.25 * lift; legR = -0.85 * lift; wingL = 0.95 * lift; wingR = -0.95 * lift; headX = 0.3 * lift; }
-      else if (breed === 'silkie') { bodyRotY = p * Math.PI * 2; wingL = 1.3; wingR = -1.3; }
-      else if (breed === 'sky') { const dive = Math.sin(p * Math.PI); bodyRotX = 0.78 * dive; bodyY = 0.25 * dive; headX = 0.35 * dive; wingL = -0.55 * dive; wingR = 0.55 * dive; }
-      else { headX = Math.sin(p * Math.PI * 3) * 0.75; wingL = 0.85; wingR = -0.85; }
-    }
-    rig.bodyRoot.rotation.set(bodyRotX, bodyRotY, bodyRotZ); rig.bodyRoot.position.y = bodyY;
-    rig.legL.rotation.x = legL; rig.legR.rotation.x = legR; rig.head.rotation.x = headX;
-    rig.wingL.rotation.z = wingL; rig.wingR.rotation.z = wingR;
-    if (rig.ribbon1) rig.ribbon1.rotation.y = Math.sin(t * 11) * (st === 'run' || st === 'dash' ? 0.45 : 0.22);
-    if (rig.ribbon2) rig.ribbon2.rotation.y = Math.cos(t * 12) * (st === 'run' || st === 'dash' ? 0.5 : 0.25);
-    if (rig.tail) rig.tail.rotation.x = Math.sin(t * (st === 'run' ? 12 : 5)) * 0.12;
+    const { rig, st } = r;
+    rig.bodyRoot.rotation.set(st === 'dash' ? 0.42 : st === 'atk' ? 0.25 : 0, st === 'atk' && r.breed === 'silkie' ? t * 14 : 0, 0);
+    rig.legL.rotation.x = st === 'run' ? Math.sin(t * 14) * 0.7 : 0;
+    rig.legR.rotation.x = st === 'run' ? -Math.sin(t * 14) * 0.7 : 0;
+    rig.wingL.rotation.z = st === 'air' ? 0.5 + Math.sin(t * 28) * 0.8 : 0.1;
+    rig.wingR.rotation.z = st === 'air' ? -0.5 - Math.sin(t * 28) * 0.8 : -0.1;
   }
 
-  const particles = [], rings = [];
+  const particles = [], rings = [], itemMeshes = new Map();
   function burst(x, y, z, hex) {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 8; i++) {
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshBasicMaterial({ color: hex }));
       m.position.set(x, y, z); scene.add(m);
-      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 3.5;
-      particles.push({ m, vx: Math.cos(a) * v, vy: 3 + Math.random() * 3, vz: Math.sin(a) * v, life: 0.6 });
+      const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 3;
+      particles.push({ m, vx: Math.cos(a) * v, vy: 3 + Math.random() * 2, vz: Math.sin(a) * v, life: 0.5 });
     }
   }
   function spawnRing(x, y, z, hex, maxR, life) {
-    const m = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
-    m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); rings.push({ m, maxR, life, age: 0 });
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 24), new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m);
+    rings.push({ m, maxR, life, age: 0 });
   }
-  const itemMeshes = new Map();
   function syncItems(items = []) {
     const seen = new Set();
     for (const it of items) {
-      seen.add(it.id); let m = itemMeshes.get(it.id);
+      seen.add(it.id);
+      let m = itemMeshes.get(it.id);
       if (!m) { m = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), new THREE.MeshBasicMaterial({ color: it.kind === 'heal' ? 0x22c55e : 0xf97316 })); scene.add(m); itemMeshes.set(it.id, m); }
       m.position.set(it.x, TOP_Y + 0.8, it.z); m.rotation.y += 0.05;
     }
     for (const [id, m] of itemMeshes) { if (!seen.has(id)) { scene.remove(m); itemMeshes.delete(id); } }
   }
 
-  // UI & State
   const $ = (id) => document.getElementById(id);
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   const engine = new LocalGameEngine();
   let playing = false, gameMode = 'bot', myId = 1, onlineRoomCode = '', selectedDiff = 'normal', selectedBreed = 'ninja';
   let autoPlay = false, lastAutoAtkAt = 0, lastAutoJumpAt = 0, lastAutoDashAt = 0, lastSnapMe = null;
-  let devGodMode = false;
   const diffLabels = { easy: 'ง่าย', normal: 'กลาง', hard: 'โหด' };
   const lobbyMsg = (t) => { const el = $('lobby-msg'); if (el) el.textContent = t; };
   const nameOf = (id) => rigs.get(id)?.name || '?';
-  function feed(text) { const el = document.createElement('div'); el.textContent = text; $('feed').appendChild(el); while ($('feed').children.length > 4) $('feed').removeChild($('feed').firstElementChild); setTimeout(() => el.remove(), 4000); }
+  function feed(text) {
+    const el = document.createElement('div'); el.textContent = text; $('feed').appendChild(el);
+    while ($('feed').children.length > 4) $('feed').removeChild($('feed').firstElementChild);
+    setTimeout(() => el.remove(), 4000);
+  }
 
   function handleEvents(events = []) {
     for (const ev of events) {
@@ -1015,30 +946,18 @@
       else if (ev.k === 'dash') { if (ev.id === myId) SFX.dash(); if (t) { burst(t.cur.x, BASE_Y + t.cur.y + 0.4, t.cur.z, 0xe0f2fe); spawnRing(t.cur.x, BASE_Y + t.cur.y + 0.1, t.cur.z, 0x38bdf8, 2.0, 0.22); } }
       else if (ev.k === 'ult') { SFX.ult(); spawnRing(ev.x, TOP_Y + 0.2, ev.z, 0xa855f7, CFG.ultRange, 0.45); feed(`⚡ ${nameOf(ev.id)} ปล่อยท่าไม้ตาย!`); }
       else if (ev.k === 'dodge') { SFX.dodge(); if (t) { burst(t.cur.x, BASE_Y + t.cur.y + 1.0, t.cur.z, 0x38bdf8); feed(`💨 ${t.name} หลบ!`); } }
-      else if (ev.k === 'pickup') feed(`${nameOf(ev.id)} เก็บ ${ev.text}`);
+      else if (ev.k === 'pickup') { feed(`${nameOf(ev.id)} เก็บ ${ev.text}`); }
       else if (ev.k === 'hit') { SFX.hit(); const to = rigs.get(ev.to); if (to) burst(to.cur.x, BASE_Y + to.cur.y + 1.2, to.cur.z, 0xfde047); }
-      else if (ev.k === 'die') {
-        SFX.fall(); if (t) { burst(t.cur.x, BASE_Y + t.cur.y + 0.5, t.cur.z, 0xf43f5e); spawnRing(t.cur.x, -11.9, t.cur.z, 0x7dd3fc, 3.5, 0.55); }
-        feed(ev.by ? `${nameOf(ev.by)} จัดการ ${nameOf(ev.id)}` : `${nameOf(ev.id)} ตกเวที`);
-        if (ev.by === myId) {
-          const r = CareSystem.onKillReward(selectedBreed, gameMode === 'ws');
-          renderCarePanel();
-          feed(`+${r.coinGain}💰 +${r.expGain} EXP${r.up ? ` · Lv.${r.level}!` : ''}`);
-        }
-      }
-      else if (ev.k === 'win') {
-        SFX.win();
-        const res = CareSystem.onMatchEvent(selectedBreed, ev.winner === nameOf(myId), gameMode === 'ws');
-        renderCarePanel();
-        feed(`🎉 จบแมตช์ +${res.coinGain}💰 +${res.gain} EXP (Lv.${res.level})`);
-      }
+      else if (ev.k === 'die') { SFX.fall(); if (t) burst(t.cur.x, BASE_Y + t.cur.y + 0.5, t.cur.z, 0xf43f5e); feed(ev.by ? `${nameOf(ev.by)} จัดการ ${nameOf(ev.id)}` : `${nameOf(ev.id)} ตกเวที`); }
+      else if (ev.k === 'win') { SFX.win(); const res = CareSystem.onMatchEvent(selectedBreed, ev.winner === nameOf(myId)); renderCarePanel(); feed(`🎉 จบแมตช์ +${res.gain} EXP (Lv.${res.level})`); }
     }
   }
 
   function applySnapshot(s) {
     const seen = new Set();
     for (const p of s.p) {
-      seen.add(p.id); let r = rigs.get(p.id);
+      seen.add(p.id);
+      let r = rigs.get(p.id);
       if (!r) { r = createRig(p); rigs.set(p.id, r); }
       r.name = p.name; r.tgt = { x: p.x, y: p.y, z: p.z, ry: p.ry };
       if (gameMode === 'bot' || p.id === myId) { r.cur = { ...r.tgt }; r.rig.group.position.set(p.x, BASE_Y + p.y, p.z); r.rig.group.rotation.y = p.ry; }
@@ -1046,30 +965,44 @@
     }
     for (const [id, r] of rigs) { if (!seen.has(id)) { scene.remove(r.rig.group); rigs.delete(id); } }
     syncItems(s.items); handleEvents(s.ev);
+
     const board = $('board'); board.textContent = '';
     for (const p of [...s.p].sort((a, b) => (b.k - a.k) || (a.d - b.d))) {
       const row = document.createElement('div'); if (p.id === myId) row.className = 'you';
       row.innerHTML = `<span class="name">${getBreed(p.breed).emoji} ${p.name}</span><div class="hpbar"><i style="width:${p.dead ? 0 : Math.min(100, (p.hp / (p.maxHp || 100)) * 100)}%"></i></div><span>⚔${p.k} ☠${p.d}</span>`;
       board.appendChild(row);
     }
+
     const me = s.p.find((p) => p.id === myId); lastSnapMe = me || null;
-    $('center-msg').textContent = s.ph === 'over' ? `🏆 ${s.winner} ชนะ!\nเริ่มใหม่ใน ${Math.ceil(s.overT)}s` : (me?.dead ? 'กำลังเกิดใหม่...' : '');
+    if (s.ph === 'over') {
+      $('center-msg').textContent = '';
+      $('win-player-name').textContent = `🎉 ${s.winner}`;
+      $('win-overlay').classList.remove('hidden');
+      $('btn-win-rematch').classList.toggle('hidden', gameMode !== 'bot');
+    } else {
+      $('win-overlay').classList.add('hidden');
+      $('center-msg').textContent = me?.dead ? 'กำลังเกิดใหม่...' : '';
+    }
     if (me) {
       const pct = Math.min(100, Math.round(((me.ult || 0) / CFG.ultMax) * 100));
       $('btn-ult').innerHTML = pct >= 100 ? '⚡<br>Ult!' : `⚡<br>${pct}%`;
-      $('btn-ult').classList.toggle('locked', pct < 100); $('btn-ult').classList.toggle('ready', pct >= 100);
-      const dcd = me.dashCd || 0; $('btn-dash').classList.toggle('cooldown', dcd > 0.05); $('btn-dash').innerHTML = dcd > 0.05 ? `💨<br>${dcd.toFixed(1)}s` : '💨<br>แดช';
+      $('btn-ult').classList.toggle('locked', pct < 100);
+      $('btn-ult').classList.toggle('ready', pct >= 100);
+      const dcd = me.dashCd || 0;
+      $('btn-dash').classList.toggle('cooldown', dcd > 0.05);
+      $('btn-dash').innerHTML = dcd > 0.05 ? `💨<br>${dcd.toFixed(1)}s` : '💨<br>แดช';
     }
   }
 
   const WsRoom = {
     ws: null, lastInputSent: 0, lastInp: { x: 0, z: 0 },
     connectAndJoin(name, breedId, code) {
-      const url = getWsUrl(); if (!url) { lobbyMsg('โหมด Preview เล่นได้เฉพาะบอท AI'); return false; }
+      const url = getWsUrl();
+      if (!url) { lobbyMsg('โหมด Preview เล่นได้เฉพาะบอท AI — กด "เล่นกับบอท AI" ได้เลยครับ'); return false; }
       lobbyMsg(`กำลังเชื่อม WebSocket...`); this.close();
       let ws; try { ws = new WebSocket(url); } catch (e) { lobbyMsg('เชื่อมต่อไม่สำเร็จ'); return false; }
       this.ws = ws; let joined = false;
-      const timer = setTimeout(() => { if (!joined) { ws.close(); lobbyMsg('เชื่อมเซิร์ฟเวอร์ไม่ทันเวลา ลองกดใหม่อีกครั้ง'); } }, 4500);
+      const timer = setTimeout(() => { if (!joined) { ws.close(); lobbyMsg('เชื่อมเซิร์ฟเวอร์ออนไลน์ไม่ได้'); } }, 3000);
       ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, breed: breedId, code: code || '' }));
       ws.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch { return; }
@@ -1078,13 +1011,13 @@
           joined = true; clearTimeout(timer); clearRigs(); syncItems([]);
           onlineRoomCode = m.code; myId = m.id; gameMode = 'ws'; playing = true; lobbyMsg('');
           $('mode-label').classList.add('hidden'); $('online-room-badge').classList.remove('hidden'); $('btn-copy-code').textContent = `${m.code} 📋`;
-          $('lobby').classList.add('hidden'); $('hud').classList.remove('hidden'); $('controls').classList.remove('hidden'); document.body.classList.add('playing');
-          feed(`เข้าห้องออนไลน์ ${m.code} แล้ว!`); return;
+          $('lobby').classList.add('hidden'); $('hud').classList.remove('hidden'); $('controls').classList.remove('hidden');
+          feed(`เข้าห้อง ${m.code} แล้ว!`); return;
         }
         if (m.t === 'state') applySnapshot(m);
       };
-      ws.onerror = () => { if (!joined) { clearTimeout(timer); lobbyMsg('หาเซิร์ฟเวอร์ WebSocket ไม่พบ'); } };
-      ws.onclose = () => { clearTimeout(timer); if (gameMode === 'ws' && playing) feed('หลุดการเชื่อมต่อ WebSocket'); };
+      ws.onerror = () => { if (!joined) { clearTimeout(timer); lobbyMsg('ไม่มีเซิร์ฟเวอร์ WebSocket'); } };
+      ws.onclose = () => { clearTimeout(timer); if (gameMode === 'ws' && playing) feed('หลุดการเชื่อมต่อ'); };
       return true;
     },
     sendInput(inp) {
@@ -1102,27 +1035,25 @@
   function renderCarePanel() {
     const b = getBreed(selectedBreed), st = CareSystem.get(selectedBreed), cond = CareSystem.getCondition(selectedBreed), cs = CareSystem.getCombatStats(selectedBreed), need = CareSystem.expNeed(st.level);
     $('care-breed-title').textContent = `${b.emoji} ${b.name} · Lv.${st.level}`;
-    if ($('care-coins')) $('care-coins').textContent = `${CareSystem.coins} เหรียญ`;
     const petInput = $('care-pet-name'); if (document.activeElement !== petInput) petInput.value = st.petName || '';
     const badge = $('care-health-badge'); badge.textContent = cond.label; badge.className = 'care-badge' + (cond.cls ? ' ' + cond.cls : '');
     $('bar-hunger').style.width = `${Math.round(st.hunger)}%`; $('val-hunger').textContent = `${Math.round(st.hunger)}%`;
     $('bar-mood').style.width = `${Math.round(st.mood)}%`; $('val-mood').textContent = `${Math.round(st.mood)}%`;
     $('bar-exp').style.width = `${st.level >= 10 ? 100 : Math.min(100, Math.round((st.exp / need) * 100))}%`; $('val-exp').textContent = st.level >= 10 ? 'MAX' : `${st.exp}/${need}`;
-    if ($('mini-hp')) $('mini-hp').textContent = `❤️ HP ${cs.maxHp}`;
-    if ($('mini-dmg')) $('mini-dmg').textContent = `⚔️ ATK ${cs.damage}`;
-    if ($('mini-spd')) $('mini-spd').textContent = `💨 SPD ${cs.walkSpeed}`;
-    $('care-effect-text').textContent = `สถานะ: ${cond.desc}`;
+    $('care-effect-text').textContent = `HP ${cs.maxHp} · ดาเมจ ${cs.damage} (${cond.desc})`;
     const fCd = CareSystem.cdLeft(selectedBreed, 'feed'), pCd = CareSystem.cdLeft(selectedBreed, 'play'), hCd = CareSystem.cdLeft(selectedBreed, 'heal');
-    $('btn-care-feed').disabled = fCd > 0; $('btn-care-feed').innerHTML = fCd > 0 ? `🌾 ${fCd}s` : `🌾 อาหาร<br>(${CARE_COST.feed}💰)`;
-    $('btn-care-play').disabled = pCd > 0; $('btn-care-play').innerHTML = pCd > 0 ? `🎾 ${pCd}s` : `🎾 เล่น<br>(${CARE_COST.play}💰)`;
-    $('btn-care-heal').disabled = hCd > 0; $('btn-care-heal').innerHTML = hCd > 0 ? `💊 ${hCd}s` : `💊 รักษา<br>(${CARE_COST.heal}💰)`;
+    $('btn-care-feed').disabled = fCd > 0; $('btn-care-feed').textContent = fCd > 0 ? `🌾 ${fCd}s` : '🌾 ให้อาหาร';
+    $('btn-care-play').disabled = pCd > 0; $('btn-care-play').textContent = pCd > 0 ? `🎾 ${pCd}s` : '🎾 เล่นด้วย';
+    $('btn-care-heal').disabled = hCd > 0; $('btn-care-heal').textContent = hCd > 0 ? `💊 ${hCd}s` : '💊 รักษา';
   }
   setInterval(() => { if (!playing && !$('care-panel').classList.contains('hidden')) renderCarePanel(); }, 1000);
+
   on('care-pet-name', 'input', (e) => CareSystem.setPetName(selectedBreed, e.target.value));
   on('btn-toggle-care', 'click', () => { $('care-panel').classList.toggle('hidden'); renderCarePanel(); });
   on('btn-care-feed', 'click', () => { const r = CareSystem.feed(selectedBreed); renderCarePanel(); lobbyMsg(r.msg); });
   on('btn-care-play', 'click', () => { const r = CareSystem.play(selectedBreed); renderCarePanel(); lobbyMsg(r.msg); });
   on('btn-care-heal', 'click', () => { const r = CareSystem.heal(selectedBreed); renderCarePanel(); lobbyMsg(r.msg); });
+
   document.querySelectorAll('.breed-card').forEach((c) => c.addEventListener('click', () => { document.querySelectorAll('.breed-card').forEach((x) => x.classList.remove('active')); c.classList.add('active'); selectedBreed = c.dataset.breed; renderCarePanel(); }));
   document.querySelectorAll('.diff-btn').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.diff-btn').forEach((x) => x.classList.remove('active')); b.classList.add('active'); selectedDiff = b.dataset.diff; }));
   renderCarePanel();
@@ -1137,20 +1068,39 @@
   document.querySelectorAll('.acc-btn').forEach((btn) => btn.addEventListener('click', () => { CustomStyle.acc = btn.dataset.acc; CustomStyle.save(); renderCustomSwatches(); }));
   renderCustomSwatches();
 
-  const getPlayerName = () => { const n = $('name').value.trim() || ('ไก่' + Math.floor(Math.random() * 100)); try { localStorage.setItem('chicken-name', n); } catch (e) {} return n; };
+  const getPlayerName = () => {
+    const n = $('name').value.trim() || ('ไก่' + Math.floor(Math.random() * 100));
+    try { localStorage.setItem('chicken-name', n); } catch (e) {}
+    return n;
+  };
   try { const saved = localStorage.getItem('chicken-name'); if (saved) $('name').value = saved; } catch (e) {}
 
   on('btn-start', 'click', () => {
     SFX.unlock(); WsRoom.close(); clearRigs(); gameMode = 'bot'; myId = 1;
     engine.startMatch(getPlayerName(), selectedDiff, selectedBreed); playing = true; lobbyMsg('');
+    $('win-overlay').classList.add('hidden');
     $('mode-label').classList.remove('hidden'); $('online-room-badge').classList.add('hidden'); $('diff-label').textContent = diffLabels[selectedDiff];
-    $('lobby').classList.add('hidden'); $('hud').classList.remove('hidden'); $('controls').classList.remove('hidden'); document.body.classList.add('playing');
+    $('lobby').classList.add('hidden'); $('hud').classList.remove('hidden'); $('controls').classList.remove('hidden');
+  });
+  on('btn-win-rematch', 'click', () => {
+    SFX.unlock(); clearRigs(); gameMode = 'bot'; myId = 1;
+    engine.startMatch(getPlayerName(), selectedDiff, selectedBreed); playing = true;
+    $('win-overlay').classList.add('hidden');
+  });
+  on('btn-win-lobby', 'click', () => {
+    playing = false; WsRoom.close(); onlineRoomCode = ''; clearRigs(); syncItems([]);
+    $('win-overlay').classList.add('hidden');
+    $('hud-menu-panel').classList.add('hidden'); $('hud').classList.add('hidden'); $('controls').classList.add('hidden'); $('lobby').classList.remove('hidden');
   });
   on('btn-create-room', 'click', () => { SFX.unlock(); WsRoom.connectAndJoin(getPlayerName(), selectedBreed, ''); });
-  on('btn-join-room', 'click', () => { const code = $('room-code-input').value.trim().toUpperCase(); if (code.length !== 4) return lobbyMsg('กรอกรหัส 4 ตัว'); SFX.unlock(); WsRoom.connectAndJoin(getPlayerName(), selectedBreed, code); });
+  on('btn-join-room', 'click', () => {
+    const code = $('room-code-input').value.trim().toUpperCase();
+    if (code.length !== 4) return lobbyMsg('กรอกรหัส 4 ตัว');
+    SFX.unlock(); WsRoom.connectAndJoin(getPlayerName(), selectedBreed, code);
+  });
   on('btn-copy-code', 'click', () => { if (!onlineRoomCode) return; const ta = document.createElement('textarea'); ta.value = onlineRoomCode; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); feed(`คัดลอกรหัส ${onlineRoomCode} แล้ว`); });
-  on('btn-leave', 'click', () => { playing = false; WsRoom.close(); onlineRoomCode = ''; clearRigs(); syncItems([]); $('hud-menu-panel').classList.add('hidden'); $('hud').classList.add('hidden'); $('controls').classList.add('hidden'); document.body.classList.remove('playing'); $('lobby').classList.remove('hidden'); });
-  on('btn-hud-menu', 'click', () => $('hud-menu-panel').classList.toggle('hidden'));
+  on('btn-leave', 'click', () => { playing = false; WsRoom.close(); onlineRoomCode = ''; clearRigs(); syncItems([]); $('win-overlay').classList.add('hidden'); $('hud-menu-panel').classList.add('hidden'); $('hud').classList.add('hidden'); $('controls').classList.add('hidden'); $('lobby').classList.remove('hidden'); });
+  on('btn-hud-menu', 'click', () => { $('hud-menu-panel').classList.toggle('hidden'); });
   on('btn-mute', 'click', () => { const m = SFX.toggleMute(); $('btn-mute').textContent = m ? '🔇 ปิดเสียง' : '🔊 เสียงเปิด'; $('btn-mute').classList.toggle('muted', m); });
 
   let stickVec = { x: 0, z: 0 }, stickActive = false, stickId = null;
@@ -1172,18 +1122,11 @@
   on('btn-dash', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('dash'); });
   on('btn-jump', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('jump'); });
   on('btn-attack', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('attack'); });
-
-  on('btn-auto', 'click', () => {
+  on('btn-auto-float', 'click', () => {
     autoPlay = !autoPlay;
-    const btn = $('btn-auto');
-    if (btn) {
-      btn.classList.toggle('auto-on', autoPlay);
-      btn.textContent = autoPlay ? '🤖 Auto: เปิด' : '🤖 Auto: ปิด';
-    }
-  });
-  on('dev-reset-save', 'click', () => {
-    try { localStorage.removeItem(CARE_KEY); localStorage.removeItem(CUSTOM_KEY); } catch (e) {}
-    location.reload();
+    const btn = $('btn-auto-float');
+    btn.classList.toggle('auto-on', autoPlay);
+    btn.textContent = autoPlay ? '🤖 Auto: เปิด' : '🤖 Auto: ปิด';
   });
 
   const clock = new THREE.Clock(); let animT = 0;
@@ -1195,56 +1138,49 @@
 
     if (playing) {
       let inp = stickActive ? stickVec : { x: 0, z: 0 };
-      if (autoPlay) {
+      if (autoPlay && (!lastSnapMe || !lastSnapMe.dead)) {
         const me = rigs.get(myId);
-        if (me && !me.dead) {
+        if (me) {
           let nearest = null, bestD = 999;
           for (const [id, r] of rigs) { if (id === myId || r.dead) continue; const d = Math.hypot(r.cur.x - me.cur.x, r.cur.z - me.cur.z); if (d < bestD) { bestD = d; nearest = r; } }
-          const range = getBreed(me.breed).attackRange + 0.35, distCenter = Math.hypot(me.cur.x, me.cur.z), myHpPct = lastSnapMe ? (lastSnapMe.hp / (lastSnapMe.maxHp || 100)) : 1;
-          if (!stickActive) {
-            if (distCenter > CFG.arenaR - 1.6) inp = { x: -me.cur.x / (distCenter || 1), z: -me.cur.z / (distCenter || 1) };
-            else if (nearest) {
-              const dx = nearest.cur.x - me.cur.x, dz = nearest.cur.z - me.cur.z, d = Math.hypot(dx, dz) || 1, strafe = Math.sin(animT * 2.6) >= 0 ? 1 : -1;
-              if (bestD > range * 0.8) inp = { x: dx / d + (-dz / d) * 0.35 * strafe, z: dz / d + (dx / d) * 0.35 * strafe };
-              else inp = { x: (-dz / d) * 0.8 * strafe + (myHpPct < 0.4 ? -dx / d * 0.4 : dx / d * 0.15), z: (dx / d) * 0.8 * strafe + (myHpPct < 0.4 ? -dz / d * 0.4 : dz / d * 0.15) };
-            }
+          if (nearest) {
+            const dx = nearest.cur.x - me.cur.x, dz = nearest.cur.z - me.cur.z, d = Math.hypot(dx, dz) || 1;
+            const range = getBreed(me.breed).attackRange + 0.35;
+            if (!stickActive) inp = bestD > range * 0.8 ? { x: dx / d, z: dz / d } : { x: -dz / d * 0.7, z: dx / d * 0.7 };
+            if (lastSnapMe && (lastSnapMe.ult || 0) >= CFG.ultMax && bestD <= CFG.ultRange - 0.3) fireAct('ult');
+            if (bestD > 4.5 && bestD < 8.5 && animT - lastAutoDashAt > 1.3) { lastAutoDashAt = animT; fireAct('dash'); }
+            if (bestD <= CFG.jumpAtkRange + 0.4 && animT - lastAutoJumpAt > 2.2) { lastAutoJumpAt = animT; fireAct('jump'); }
+            if (bestD <= range && animT - lastAutoAtkAt > 0.25) { lastAutoAtkAt = animT; fireAct('attack'); }
           }
-          if (nearest && lastSnapMe && (lastSnapMe.ult || 0) >= CFG.ultMax && bestD <= CFG.ultRange - 0.3) fireAct('ult');
-          if (nearest && animT - lastAutoDashAt >= 1.2 && (!lastSnapMe || (lastSnapMe.dashCd || 0) <= 0.05) && ((nearest.st === 'atk' && bestD < 3.8) || (bestD > 4.6 && bestD < 8.5))) { lastAutoDashAt = animT; fireAct('dash'); }
-          if (nearest && animT - lastAutoJumpAt >= 2.0 && bestD <= CFG.jumpAtkRange + 0.4 && me.cur.y <= 0.05) { lastAutoJumpAt = animT; fireAct('jump'); }
-          if (nearest && bestD <= range && animT - lastAutoAtkAt >= 0.2) { lastAutoAtkAt = animT; if (gameMode === 'bot') { const p = engine.players.get(myId); if (p) p.ry = Math.atan2(nearest.cur.x - me.cur.x, nearest.cur.z - me.cur.z); } fireAct('attack'); }
         }
       }
+
       if (gameMode === 'ws') {
         WsRoom.sendInput(inp);
         for (const [id, r] of rigs) { if (r.tgt) { r.cur.x += (r.tgt.x - r.cur.x) * k; r.cur.y += (r.tgt.y - r.cur.y) * k; r.cur.z += (r.tgt.z - r.cur.z) * k; r.rig.group.position.set(r.cur.x, BASE_Y + r.cur.y, r.cur.z); r.rig.group.rotation.y = r.tgt.ry; } }
       } else {
-        if (devGodMode) {
-          const meP = engine.players.get(1);
-          if (meP) { meP.hp = meP.maxHp; meP.dead = false; }
-        }
         engine.setInput(myId, inp.x, inp.z);
         applySnapshot(engine.step(dt));
       }
       for (const r of rigs.values()) animateRig(r, animT);
-      const me = rigs.get(myId), tx = me ? me.cur.x * 0.25 : 0, tz = me ? me.cur.z * 0.25 : 0;
-      const camZ = isPortrait ? 38.0 : 25.5;
-      const camY = isPortrait ? 24.0 : 18.0;
-      camera.position.x += (tx - camera.position.x) * k;
-      camera.position.z += (tz + camZ - camera.position.z) * k;
+
+      const camZ = isPortrait ? 31 : 22;
+      const camY = isPortrait ? 19 : 14.5;
+      camera.position.x += (0 - camera.position.x) * k;
+      camera.position.z += (camZ - camera.position.z) * k;
       camera.position.y += (camY - camera.position.y) * k;
-      camera.lookAt(tx, isPortrait ? -1.4 : -1.2, tz);
+      camera.lookAt(0, -1, 0);
     } else {
-      const a = animT * 0.2;
-      const r = isPortrait ? 40 : 29;
-      camera.position.set(Math.sin(a) * r, isPortrait ? 22.0 : 16.5, Math.cos(a) * r);
-      camera.lookAt(0, -1.2, 0);
+      const a = animT * 0.2, rad = isPortrait ? 34 : 25;
+      camera.position.set(Math.sin(a) * rad, isPortrait ? 18 : 13, Math.cos(a) * rad);
+      camera.lookAt(0, -1, 0);
     }
 
     for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.vy -= 12 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); } }
     for (let i = rings.length - 1; i >= 0; i--) { const rg = rings[i]; rg.age += dt; const pr = rg.age / rg.life; rg.m.scale.setScalar(1 + pr * rg.maxR); rg.m.material.opacity = Math.max(0, 0.85 * (1 - pr)); if (rg.age >= rg.life) { scene.remove(rg.m); rg.m.material.dispose(); rings.splice(i, 1); } }
     renderer.render(scene, camera);
   }
+
   window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
   window.onload = () => frame();
