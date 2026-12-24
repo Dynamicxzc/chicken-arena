@@ -418,8 +418,8 @@
   </div>
 </div>
 
-<!-- ปุ่มและหน้าต่าง Dev Mode -->
-<button type="button" id="btn-dev-toggle" title="เปิดเมนูผู้พัฒนา">🛠 DEV</button>
+<!-- ปุ่มและหน้าต่าง Dev Mode (ซ่อนไว้เป็นค่าเริ่มต้น) -->
+<button type="button" id="btn-dev-toggle" class="hidden" title="เปิดเมนูผู้พัฒนา">🛠 DEV</button>
 <div id="dev-panel" class="hidden">
   <h3>
     <span>🛠 เมนูผู้พัฒนา (Dev Panel)</span>
@@ -1146,23 +1146,23 @@
     let dx = cx - (rect.left + r), dy = cy - (rect.top + r), len = Math.hypot(dx, dy);
     if (len > r) { dx *= r / len; dy *= r / len; }
     knobEl.style.transform = `translate(${dx}px,${dy}px)`; stickVec = { x: dx / r, z: dy / r };
+  // Dev Panel Logic (แสดงเฉพาะเมื่อเปิด ?dev=1 หรือทดสอบบนเครื่อง localhost/file)
+  const isDevMode = (() => {
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('dev') === '1') return true;
+      const h = location.hostname || '';
+      return h === 'localhost' || h === '127.0.0.1' || location.protocol === 'file:' || location.protocol === 'blob:';
+    } catch (e) {
+      return false;
+    }
+  })();
+  if (isDevMode) {
+    const devBtn = $('btn-dev-toggle');
+    if (devBtn) devBtn.classList.remove('hidden');
   }
-  const endStick = () => { stickId = null; stickActive = false; stickVec = { x: 0, z: 0 }; knobEl.style.transform = 'translate(0,0)'; };
-  stickEl.addEventListener('pointerdown', (e) => { e.preventDefault(); stickId = e.pointerId; stickActive = true; stickEl.setPointerCapture(e.pointerId); moveKnob(e.clientX, e.clientY); });
-  stickEl.addEventListener('pointermove', (e) => { if (e.pointerId === stickId) moveKnob(e.clientX, e.clientY); });
-  stickEl.addEventListener('pointerup', (e) => { if (e.pointerId === stickId) endStick(); });
-  stickEl.addEventListener('pointercancel', (e) => { if (e.pointerId === stickId) endStick(); });
-
-  const fireAct = (a) => { if (!playing) return; if (gameMode === 'ws') WsRoom.sendAct(a); else engine.sendAction(myId, a); };
-  on('btn-ult', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('ult'); });
-  on('btn-dash', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('dash'); });
-  on('btn-jump', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('jump'); });
-  on('btn-attack', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('attack'); });
-  on('btn-auto', 'click', () => { autoPlay = !autoPlay; const btn = $('btn-auto'); if (btn) { btn.classList.toggle('auto-on', autoPlay); btn.textContent = autoPlay ? '🤖 Auto เล่น: เปิด' : '🤖 Auto เล่น: ปิด'; } $('hud-menu-panel').classList.add('hidden'); });
-
-  // Dev Panel Logic
   const devStatus = (msg) => { const el = $('dev-status'); if (el) el.textContent = msg; };
-  on('btn-dev-toggle', 'click', () => { $('dev-panel').classList.toggle('hidden'); });
+  on('btn-dev-toggle', 'click', () => { if (isDevMode) $('dev-panel').classList.toggle('hidden'); });
   on('btn-dev-close', 'click', () => { $('dev-panel').classList.add('hidden'); });
   on('dev-add-coins', 'click', () => {
     CareSystem.addCoins(500);
