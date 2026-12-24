@@ -151,7 +151,12 @@ function killPlayer(p, room, killerId, cause) {
       if (killer.kills >= CFG.winKills) {
         room.phase = 'over';
         room.winner = killer.name;
-        room.overT = CFG.roundEndDelay;
+        room.overT = 0; // บังคับจบเกมทันที
+        for (const pl of room.players.values()) {
+          pl.ix = 0; pl.iz = 0; pl.kx = 0; pl.kz = 0;
+          pl.atk = null; pl.dashT = 0;
+          pl.pendingJump = false; pl.pendingAttack = false; pl.pendingDash = false; pl.pendingUlt = false;
+        }
         room.events.push({ k: 'win', winner: killer.name });
       }
     }
@@ -401,8 +406,12 @@ function tickRoom(room) {
   room.now += DT;
   room.events = [];
   if (room.phase === 'over') {
-    room.overT -= DT;
-    if (room.overT <= 0) resetRound(room);
+    if (room.sockets.size === 0) return;
+    const msg = JSON.stringify(snapshot(room));
+    for (const ws of room.sockets) {
+      if (ws.readyState === 1 && ws.bufferedAmount < 65536) ws.send(msg);
+    }
+    return;
   }
   room.itemTimer -= DT;
   if (room.itemTimer <= 0 && room.items.length < 2) {
