@@ -641,10 +641,6 @@
       const a = Math.random() * Math.PI * 2, b = p.stats || getBreed(p.breed);
       Object.assign(p, { x: Math.cos(a) * 4.5, y: 0, z: Math.sin(a) * 4.5, vy: 0, kx: 0, kz: 0, onGround: true, hp: b.maxHp, maxHp: b.maxHp, dead: false, atk: null, cd: 0, dashCd: 0, dashT: 0, buffT: 0, ninjaCritT: 0, pendingDash: false, pendingUlt: false });
     }
-    _respawn(p) {
-      const a = Math.random() * Math.PI * 2, b = p.stats || getBreed(p.breed);
-      Object.assign(p, { x: Math.cos(a) * 4.5, y: 0, z: Math.sin(a) * 4.5, vy: 0, kx: 0, kz: 0, onGround: true, hp: b.maxHp, maxHp: b.maxHp, dead: false, atk: null, cd: 0, dashCd: 0, dashT: 0, buffT: 0, pendingDash: false, pendingUlt: false });
-    }
     setInput(id, x, z) { const p = this.players.get(id); if (!p) return; const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } p.ix = x; p.iz = z; }
     sendAction(id, a) { const p = this.players.get(id); if (!p) return; if (a === 'jump') p.pendingJump = true; else if (a === 'attack') p.pendingAttack = true; else if (a === 'dash') p.pendingDash = true; else if (a === 'ult') p.pendingUlt = true; }
     _killPlayer(p, killerId, cause) {
@@ -1146,6 +1142,66 @@
     let dx = cx - (rect.left + r), dy = cy - (rect.top + r), len = Math.hypot(dx, dy);
     if (len > r) { dx *= r / len; dy *= r / len; }
     knobEl.style.transform = `translate(${dx}px,${dy}px)`; stickVec = { x: dx / r, z: dy / r };
+  }
+  const endStick = () => { stickId = null; stickActive = false; stickVec = { x: 0, z: 0 }; knobEl.style.transform = 'translate(0,0)'; };
+  stickEl.addEventListener('pointerdown', (e) => { e.preventDefault(); stickId = e.pointerId; stickActive = true; stickEl.setPointerCapture(e.pointerId); moveKnob(e.clientX, e.clientY); });
+  stickEl.addEventListener('pointermove', (e) => { if (e.pointerId === stickId) moveKnob(e.clientX, e.clientY); });
+  stickEl.addEventListener('pointerup', (e) => { if (e.pointerId === stickId) endStick(); });
+  stickEl.addEventListener('pointercancel', (e) => { if (e.pointerId === stickId) endStick(); });
+
+  const fireAct = (a) => { if (!playing) return; if (gameMode === 'ws') WsRoom.sendAct(a); else engine.sendAction(myId, a); };
+  on('btn-ult', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('ult'); });
+  on('btn-dash', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('dash'); });
+  on('btn-jump', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('jump'); });
+  on('btn-attack', 'pointerdown', (e) => { e.preventDefault(); SFX.unlock(); fireAct('attack'); });
+
+  on('btn-auto', 'click', () => {
+    autoPlay = !autoPlay;
+    const btn = $('btn-auto');
+    if (btn) {
+      btn.classList.toggle('auto-on', autoPlay);
+      btn.textContent = autoPlay ? '🤖 Auto เล่น: เปิด' : '🤖 Auto เล่น: ปิด';
+    }
+    $('hud-menu-panel').classList.add('hidden');
+  });
+
+  // =========================================================================
+  // ระบบเซฟอัตโนมัติ (Auto-Save)
+  // =========================================================================
+  const PREFS_KEY = 'chicken-arena-prefs-v1';
+  function autoSaveAll() {
+    try {
+      CareSystem.save();
+      CustomStyle.save();
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        selectedBreed,
+        selectedDiff,
+        playerName: ($('name')?.value || '').trim(),
+      }));
+    } catch (e) {}
+  }
+  function loadSavedPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      if (p.selectedBreed && BREEDS[p.selectedBreed]) {
+        selectedBreed = p.selectedBreed;
+        document.querySelectorAll('.breed-card').forEach((c) => c.classList.toggle('active', c.dataset.breed === selectedBreed));
+      }
+      if (p.selectedDiff && diffLabels[p.selectedDiff]) {
+        selectedDiff = p.selectedDiff;
+        document.querySelectorAll('.diff-btn').forEach((b) => b.classList.toggle('active', b.dataset.diff === selectedDiff));
+      }
+      if (p.playerName && $('name')) $('name').value = p.playerName;
+      renderCarePanel();
+    } catch (e) {}
+  }
+  loadSavedPrefs();
+  setInterval(autoSaveAll, 15000); // เซฟอัตโนมัติทุก 15 วินาที
+  window.addEventListener('beforeunload', autoSaveAll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') autoSaveAll();
+  });
+
   // Dev Panel Logic (แสดงเฉพาะเมื่อเปิด ?dev=1 หรือทดสอบบนเครื่อง localhost/file)
   const isDevMode = (() => {
     try {
