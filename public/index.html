@@ -161,12 +161,20 @@
   .hud-btn.muted { background: #ef4444; }
   .hud-btn.auto-on { background: #16a34a; }
   #hud-menu-wrap { position: relative; pointer-events: auto; }
+  .hud-top-left { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
   #btn-hud-menu {
     font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px;
     border: 0; border-radius: 12px; background: rgba(15, 23, 42, .78);
     color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); cursor: pointer;
     backdrop-filter: blur(4px);
   }
+  #btn-auto {
+    font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px;
+    border: 0; border-radius: 12px; background: rgba(15, 23, 42, .78);
+    color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+  #btn-auto.auto-on { background: #16a34a; }
   #hud-menu-panel {
     position: absolute; top: 42px; left: 0; min-width: 185px;
     display: flex; flex-direction: column; gap: 6px; padding: 10px;
@@ -389,19 +397,21 @@
 </div>
 
 <div id="hud" class="hidden">
-  <div id="hud-menu-wrap">
-    <button type="button" id="btn-hud-menu">☰ เมนู</button>
-    <div id="hud-menu-panel" class="hidden">
-      <div id="hud-menu-info">
-        <span id="mode-label">โหมด <b>1vs1 บอท (<span id="diff-label">กลาง</span>)</b> · 10 แต้ม</span>
-        <span id="online-room-badge" class="hidden">
-          ห้อง <button type="button" id="btn-copy-code" class="copy-badge">---- 📋</button>
-        </span>
+  <div class="hud-top-left">
+    <div id="hud-menu-wrap">
+      <button type="button" id="btn-hud-menu">☰ เมนู</button>
+      <div id="hud-menu-panel" class="hidden">
+        <div id="hud-menu-info">
+          <span id="mode-label">โหมด <b>1vs1 บอท (<span id="diff-label">กลาง</span>)</b> · ชนะ 2 ใน 3</span>
+          <span id="online-room-badge" class="hidden">
+            ห้อง <button type="button" id="btn-copy-code" class="copy-badge">---- 📋</button>
+          </span>
+        </div>
+        <button type="button" id="btn-mute" class="hud-btn">🔊 เสียงเปิด</button>
+        <button type="button" id="btn-leave" class="hud-btn" style="background:#e11d48">🚪 ออกจากห้อง</button>
       </div>
-      <button type="button" id="btn-auto" class="hud-btn">🤖 Auto เล่น: ปิด</button>
-      <button type="button" id="btn-mute" class="hud-btn">🔊 เสียงเปิด</button>
-      <button type="button" id="btn-leave" class="hud-btn" style="background:#e11d48">🚪 ออกจากห้อง</button>
     </div>
+    <button type="button" id="btn-auto" class="hud-btn">🤖 Auto: ปิด</button>
   </div>
   <div class="panel" id="board"></div>
 </div>
@@ -448,9 +458,9 @@
   const CFG = {
     arenaR: ARENA_R, gravity: -24, attackSlow: 0.35, knockFriction: 4,
     jumpAtkRange: 2.6, jumpAtkDmgMul: 0.55, jumpAtkKnock: 8.5, jumpAtkUp: 3.5,
-    dashDur: 0.22, dashCd: 1.8, dashSpeed: 15,
+    dashDur: 0.25, dashCd: 1.8, dashSpeed: 19,
     ultMax: 100, ultRange: 4.4, ultDmg: 42, ultKnock: 18, ultUp: 7.5,
-    respawn: 2, fallY: -4, winKills: 10, roundEndDelay: 6, creditWindow: 5, maxPlayers: 4,
+    respawn: 2, fallY: -4, winKills: 2, roundEndDelay: 6, creditWindow: 5, maxPlayers: 4,
   };
 
   const BREEDS = {
@@ -1160,120 +1170,7 @@
     const btn = $('btn-auto');
     if (btn) {
       btn.classList.toggle('auto-on', autoPlay);
-      btn.textContent = autoPlay ? '🤖 Auto เล่น: เปิด' : '🤖 Auto เล่น: ปิด';
-    }
-    $('hud-menu-panel').classList.add('hidden');
-  });
-
-  // =========================================================================
-  // ระบบเซฟอัตโนมัติ (Auto-Save)
-  // =========================================================================
-  const PREFS_KEY = 'chicken-arena-prefs-v1';
-  function autoSaveAll() {
-    try {
-      CareSystem.save();
-      CustomStyle.save();
-      localStorage.setItem(PREFS_KEY, JSON.stringify({
-        selectedBreed,
-        selectedDiff,
-        playerName: ($('name')?.value || '').trim(),
-      }));
-    } catch (e) {}
-  }
-  function loadSavedPrefs() {
-    try {
-      const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-      if (p.selectedBreed && BREEDS[p.selectedBreed]) {
-        selectedBreed = p.selectedBreed;
-        document.querySelectorAll('.breed-card').forEach((c) => c.classList.toggle('active', c.dataset.breed === selectedBreed));
-      }
-      if (p.selectedDiff && diffLabels[p.selectedDiff]) {
-        selectedDiff = p.selectedDiff;
-        document.querySelectorAll('.diff-btn').forEach((b) => b.classList.toggle('active', b.dataset.diff === selectedDiff));
-      }
-      if (p.playerName && $('name')) $('name').value = p.playerName;
-      renderCarePanel();
-    } catch (e) {}
-  }
-  loadSavedPrefs();
-  setInterval(autoSaveAll, 15000); // เซฟอัตโนมัติทุก 15 วินาที
-  window.addEventListener('beforeunload', autoSaveAll);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') autoSaveAll();
-  });
-
-  // Dev Panel Logic (แสดงเฉพาะเมื่อเปิด ?dev=1 หรือทดสอบบนเครื่อง localhost/file)
-  const isDevMode = (() => {
-    try {
-      const qs = new URLSearchParams(location.search);
-      if (qs.get('dev') === '1') return true;
-      const h = location.hostname || '';
-      return h === 'localhost' || h === '127.0.0.1' || location.protocol === 'file:' || location.protocol === 'blob:';
-    } catch (e) {
-      return false;
-    }
-  })();
-  if (isDevMode) {
-    const devBtn = $('btn-dev-toggle');
-    if (devBtn) devBtn.classList.remove('hidden');
-  }
-  const devStatus = (msg) => { const el = $('dev-status'); if (el) el.textContent = msg; };
-  on('btn-dev-toggle', 'click', () => { if (isDevMode) $('dev-panel').classList.toggle('hidden'); });
-  on('btn-dev-close', 'click', () => { $('dev-panel').classList.add('hidden'); });
-  on('dev-add-coins', 'click', () => {
-    CareSystem.addCoins(500);
-    renderCarePanel();
-    devStatus(`เพิ่มเงินแล้ว! คงเหลือ ${CareSystem.coins} 💰`);
-  });
-  on('dev-add-exp', 'click', () => {
-    const up = CareSystem.addExp(selectedBreed, 100);
-    const st = CareSystem.get(selectedBreed);
-    renderCarePanel();
-    devStatus(up ? `🎉 เลเวลอัปเป็น Lv.${st.level}!` : `เพิ่ม +100 EXP แล้ว (Lv.${st.level})`);
-  });
-  on('dev-max-care', 'click', () => {
-    const st = CareSystem.get(selectedBreed);
-    st.hunger = 100; st.mood = 100; st.updatedAt = Date.now();
-    CareSystem.save(); renderCarePanel();
-    devStatus('ตั้งค่าความอิ่มและความสุขเป็น 100% แล้ว');
-  });
-  on('dev-reset-care-cd', 'click', () => {
-    const st = CareSystem.get(selectedBreed);
-    st.lastFeedAt = 0; st.lastPlayAt = 0; st.lastHealAt = 0;
-    CareSystem.save(); renderCarePanel();
-    devStatus('รีเซ็ตคูลดาวน์ให้อาหาร/เล่น/รักษาแล้ว');
-  });
-  on('dev-full-hp', 'click', () => {
-    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
-    const p = engine.players.get(1);
-    if (p) { p.hp = p.maxHp; p.dead = false; devStatus(`ฟื้นเลือดเต็ม ${p.maxHp} HP แล้ว`); }
-  });
-  on('dev-full-ult', 'click', () => {
-    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
-    const p = engine.players.get(1);
-    if (p) { p.ult = CFG.ultMax; devStatus('ชาร์จ Ult 100% แล้ว!'); }
-  });
-  on('dev-god-mode', 'click', () => {
-    devGodMode = !devGodMode;
-    $('dev-god-mode').textContent = devGodMode ? '🛡 อมตะ: เปิด' : '🛡 อมตะ: ปิด';
-    devStatus(devGodMode ? 'เปิดโหมดอมตะ (โหมดบอท)' : 'ปิดโหมดอมตะแล้ว');
-  });
-  on('dev-kill-bot', 'click', () => {
-    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
-    const bot = engine.players.get(2);
-    if (bot && !bot.dead) { engine._killPlayer(bot, 1, 'hit'); devStatus('กำจัดบอทเรียบร้อย!'); }
-    else devStatus('บอทกำลังเกิดใหม่');
-  });
-  on('dev-win-now', 'click', () => {
-    if (gameMode !== 'bot') return devStatus('ใช้ได้เฉพาะโหมดบอท AI');
-    const p = engine.players.get(1);
-    if (p) {
-      p.kills = CFG.winKills;
-      engine.phase = 'over';
-      engine.winner = p.name;
-      engine.overT = CFG.roundEndDelay;
-      engine.events.push({ k: 'win', winner: p.name });
-      devStatus('บังคับชนะรอบนี้แล้ว!');
+      btn.textContent = autoPlay ? '🤖 Auto: เปิด' : '🤖 Auto: ปิด';
     }
   });
   on('dev-reset-save', 'click', () => {
@@ -1322,18 +1219,18 @@
         applySnapshot(engine.step(dt));
       }
       for (const r of rigs.values()) animateRig(r, animT);
-      const me = rigs.get(myId), tx = me ? me.cur.x * 0.85 : 0, tz = me ? me.cur.z * 0.85 : 0;
-      const camZ = isPortrait ? 19.5 : 13.5;
-      const camY = isPortrait ? 9.5 : 7;
+      const me = rigs.get(myId), tx = me ? me.cur.x * 0.25 : 0, tz = me ? me.cur.z * 0.25 : 0;
+      const camZ = isPortrait ? 38.0 : 25.5;
+      const camY = isPortrait ? 24.0 : 18.0;
       camera.position.x += (tx - camera.position.x) * k;
       camera.position.z += (tz + camZ - camera.position.z) * k;
       camera.position.y += (camY - camera.position.y) * k;
-      camera.lookAt(tx, isPortrait ? -0.5 : 0.5, tz);
+      camera.lookAt(tx, isPortrait ? -1.4 : -1.2, tz);
     } else {
       const a = animT * 0.2;
-      const r = isPortrait ? 24 : 18;
-      camera.position.set(Math.sin(a) * r, isPortrait ? 10.5 : 8.5, Math.cos(a) * r);
-      camera.lookAt(0, -1, 0);
+      const r = isPortrait ? 40 : 29;
+      camera.position.set(Math.sin(a) * r, isPortrait ? 22.0 : 16.5, Math.cos(a) * r);
+      camera.lookAt(0, -1.2, 0);
     }
 
     for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; p.vy -= 12 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); } }
