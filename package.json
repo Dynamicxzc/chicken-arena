@@ -1,0 +1,15 @@
+{
+  "name": "chicken-arena",
+  "version": "1.0.0",
+  "description": "เกมไก่นินจาออนไลน์ 3D อารีนา เล่นได้ 2-4 คน",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
