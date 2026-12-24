@@ -18,9 +18,9 @@ const CFG = {
   jumpAtkDmgMul: 0.55,
   jumpAtkKnock: 8.5,
   jumpAtkUp: 3.5,
-  dashDur: 0.22,
+  dashDur: 0.25,
   dashCd: 1.8,
-  dashSpeed: 15,
+  dashSpeed: 19,
   ultMax: 100,
   ultRange: 4.4,
   ultDmg: 42,
@@ -28,7 +28,7 @@ const CFG = {
   ultUp: 7.5,
   respawn: 2,
   fallY: -4,
-  winKills: 10,
+  winKills: 2,
   roundEndDelay: 6,
   creditWindow: 5,
   maxPlayers: 4,
@@ -97,6 +97,7 @@ function newPlayer(id, name, breedId) {
     maxHp: b.maxHp,
     ult: 0,
     buffT: 0,
+    ninjaCritT: 0,
     kills: 0,
     deaths: 0,
     dead: false,
@@ -122,7 +123,7 @@ function respawn(p) {
   Object.assign(p, {
     x: s.x, y: 0, z: s.z, vy: 0, kx: 0, kz: 0,
     onGround: true, hp: b.maxHp, maxHp: b.maxHp,
-    dead: false, atk: null, cd: 0, dashCd: 0, dashT: 0, buffT: 0,
+    dead: false, atk: null, cd: 0, dashCd: 0, dashT: 0, buffT: 0, ninjaCritT: 0,
     pendingJump: false, pendingAttack: false, pendingDash: false, pendingUlt: false,
   });
 }
@@ -145,6 +146,7 @@ function killPlayer(p, room, killerId, cause) {
     const killer = room.players.get(by);
     if (killer) {
       killer.kills++;
+      killer.hp = killer.maxHp; // รีเลือดเต็มให้ผู้ชนะเมื่อกำจัดคู่ต่อสู้ได้
       killer.ult = Math.min(CFG.ultMax, killer.ult + 35);
       if (killer.kills >= CFG.winKills) {
         room.phase = 'over';
@@ -172,7 +174,8 @@ function attackHits(p, room) {
   const b = getBreed(p.breed);
   const fx = Math.sin(p.ry);
   const fz = Math.cos(p.ry);
-  const dmgMult = p.buffT > 0 ? 1.45 : 1;
+  const isCrit = p.breed === 'ninja' && p.ninjaCritT > 0;
+  const dmgMult = (p.buffT > 0 ? 1.45 : 1) * (isCrit ? 1.5 : 1);
   for (const o of room.players.values()) {
     if (o === p || o.dead) continue;
     const dx = o.x - p.x;
@@ -194,6 +197,10 @@ function attackHits(p, room) {
     o.lastHitAt = room.now;
     p.ult = Math.min(CFG.ultMax, p.ult + 18);
     o.ult = Math.min(CFG.ultMax, o.ult + 10);
+    if (isCrit) {
+      p.ninjaCritT = 0;
+      room.events.push({ k: 'pickup', id: p.id, text: '⚔️ คริติคอลเงา!' });
+    }
     room.events.push({ k: 'hit', from: p.id, to: o.id });
     if (o.hp <= 0) killPlayer(o, room, p.id, 'hit');
   }
@@ -228,22 +235,26 @@ function triggerUlt(p, room) {
   p.ult = 0;
   p.vy = 6.5;
   p.onGround = false;
+  const isNinja = p.breed === 'ninja';
+  const uRange = isNinja ? CFG.ultRange + 1.2 : CFG.ultRange;
+  const uDmg = isNinja ? Math.round(CFG.ultDmg * 1.25) : CFG.ultDmg;
+  if (isNinja) p.dashCd = 0;
   room.events.push({ k: 'ult', id: p.id, x: round2(p.x), z: round2(p.z) });
   for (const o of room.players.values()) {
     if (o === p || o.dead) continue;
     const dx = o.x - p.x;
     const dz = o.z - p.z;
     const d = Math.hypot(dx, dz);
-    if (d > CFG.ultRange) continue;
+    if (d > uRange) continue;
     if (o.dashT > 0) {
       room.events.push({ k: 'dodge', id: o.id });
       continue;
     }
     const nx = d > 0 ? dx / d : 1;
     const nz = d > 0 ? dz / d : 0;
-    o.hp -= CFG.ultDmg;
-    o.kx = nx * CFG.ultKnock;
-    o.kz = nz * CFG.ultKnock;
+    o.hp -= uDmg;
+    o.kx = nx * CFG.ultKnock * (isNinja ? 1.2 : 1);
+    o.kz = nz * CFG.ultKnock * (isNinja ? 1.2 : 1);
     o.vy = CFG.ultUp;
     o.onGround = false;
     o.lastHitBy = p.id;
@@ -256,6 +267,7 @@ function triggerUlt(p, room) {
 function stepPlayer(p, room) {
   const b = getBreed(p.breed);
   if (p.buffT > 0) p.buffT = Math.max(0, p.buffT - DT);
+  if (p.ninjaCritT > 0) p.ninjaCritT = Math.max(0, p.ninjaCritT - DT);
   if (p.dead) {
     p.respawnT -= DT;
     if (room.phase === 'playing' && p.respawnT <= 0) respawn(p);
@@ -279,7 +291,8 @@ function stepPlayer(p, room) {
     p.dashDz = l > 0.1 ? p.iz / l : Math.cos(p.ry);
     p.ry = Math.atan2(p.dashDx, p.dashDz);
     p.dashT = CFG.dashDur;
-    p.dashCd = CFG.dashCd;
+    p.dashCd = p.breed === 'ninja' ? 1.2 : CFG.dashCd;
+    if (p.breed === 'ninja') p.ninjaCritT = 1.5;
     p.atk = null;
     room.events.push({ k: 'dash', id: p.id });
   }
