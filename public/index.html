@@ -1148,36 +1148,61 @@
 
   function frame() {
     requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05); animT += dt;
-    const isPortrait = window.innerHeight > window.innerWidth;
-    if (playing) {
-      let inp = stickActive ? stickVec : { x: 0, z: 0 };
-      if (autoPlay && !stickActive) {
+    try {
+      const dt = Math.min(clock.getDelta(), 0.05); animT += dt;
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const k = 1 - Math.pow(0.75, dt * 60);
+      if (playing) {
+        let inp = stickActive ? stickVec : { x: 0, z: 0 };
         const me = rigs.get(myId);
-        let nearest = null, bestD = 999;
-        for (const [id, r] of rigs) { if (id !== myId && !r.dead) { const d = Math.hypot(r.cur.x - me.cur.x, r.cur.z - me.cur.z); if (d < bestD) { bestD = d; nearest = r; } } }
-        if (nearest) {
-          const dx = nearest.cur.x - me.cur.x, dz = nearest.cur.z - me.cur.z, d = Math.hypot(dx, dz) || 1;
-          inp = { x: dx / d, z: dz / d };
-          if (bestD < 2.6 && animT - lastAutoAtkAt > 0.25) { lastAutoAtkAt = animT; fireAct('attack'); }
+        if (autoPlay && !stickActive && me && !me.dead) {
+          let nearest = null, bestD = 999;
+          for (const [id, r] of rigs) {
+            if (id !== myId && !r.dead) {
+              const d = Math.hypot(r.cur.x - me.cur.x, r.cur.z - me.cur.z);
+              if (d < bestD) { bestD = d; nearest = r; }
+            }
+          }
+          if (nearest) {
+            const dx = nearest.cur.x - me.cur.x, dz = nearest.cur.z - me.cur.z, d = Math.hypot(dx, dz) || 1;
+            inp = { x: dx / d, z: dz / d };
+            if (bestD < 2.6 && animT - lastAutoAtkAt > 0.25) { lastAutoAtkAt = animT; fireAct('attack'); }
+          }
         }
+        if (gameMode === 'ws') {
+          WsRoom.sendInput(inp);
+          for (const [id, r] of rigs) {
+            if (id !== myId && r.tgt) {
+              r.cur.x += (r.tgt.x - r.cur.x) * k;
+              r.cur.y += (r.tgt.y - r.cur.y) * k;
+              r.cur.z += (r.tgt.z - r.cur.z) * k;
+              const diff = ((r.tgt.ry - r.cur.ry + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+              r.cur.ry += diff * k;
+              r.rig.group.position.set(r.cur.x, BASE_Y + r.cur.y, r.cur.z);
+              r.rig.group.rotation.y = r.cur.ry;
+            }
+          }
+        } else {
+          engine.setInput(myId, inp.x, inp.z);
+          applySnapshot(engine.step(dt));
+        }
+        for (const r of rigs.values()) animateRig(r, animT);
+        camera.position.set(0, isPortrait ? 20 : 14.5, isPortrait ? 31 : 21.5);
+        camera.lookAt(0, -1, 0);
+      } else {
+        const a = animT * 0.18;
+        camera.position.set(Math.sin(a) * (isPortrait ? 32 : 25), isPortrait ? 16 : 12, Math.cos(a) * (isPortrait ? 32 : 25));
+        camera.lookAt(0, -1, 0);
       }
-      if (gameMode === 'ws') WsRoom.sendInput(inp);
-      else { engine.setInput(myId, inp.x, inp.z); applySnapshot(engine.step(dt)); }
-      for (const r of rigs.values()) animateRig(r, animT);
-      camera.position.set(0, isPortrait ? 20 : 14.5, isPortrait ? 31 : 21.5);
-      camera.lookAt(0, -1, 0);
-    } else {
-      const a = animT * 0.18;
-      camera.position.set(Math.sin(a) * (isPortrait ? 32 : 25), isPortrait ? 16 : 12, Math.cos(a) * (isPortrait ? 32 : 25));
-      camera.lookAt(0, -1, 0);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.life -= dt; p.vy -= 12 * dt;
+        p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+        if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); }
+      }
+      renderer.render(scene, camera);
+    } catch (e) {
+      console.error('frame error:', e);
     }
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i]; p.life -= dt; p.vy -= 12 * dt;
-      p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
-      if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); }
-    }
-    renderer.render(scene, camera);
   }
   window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
   window.onload = () => frame();
