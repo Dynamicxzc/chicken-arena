@@ -99,6 +99,7 @@
   .stat-val { width: 44px; text-align: right; font-weight: 600; font-size: 10px; }
   .care-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .care-act-btn { font: inherit; font-size: 11px; font-weight: 600; padding: 6px 4px; border: 0; border-radius: 9px; color: #fff; cursor: pointer; }
+  .care-act-btn:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.3); }
   .care-act-btn.feed { background: #f59e0b; }
   .care-act-btn.play { background: #10b981; }
   .care-act-btn.heal { background: #ec4899; }
@@ -141,12 +142,12 @@
   }
   #hud-menu-panel .hud-btn { width: 100%; text-align: left; padding: 7px 10px; font-weight: 600; }
   #hud-menu-info { font-size: 11px; color: #475569; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
-  #board div { display: flex; gap: 8px; align-items: center; min-width: 185px; margin: 2px 0; }
+  #board div { display: flex; gap: 6px; align-items: center; min-width: 215px; margin: 3px 0; }
   #board .you { font-weight: 600; color: #b45309; }
-  #board .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
-  #board .hpbar { width: 46px; height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
-  #board .hpbar i { display: block; height: 100%; background: #f43f5e; }
-
+  #board .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+  #board .hpbar { width: 72px; height: 11px; background: #cbd5e1; border-radius: 99px; overflow: hidden; border: 1px solid #94a3b8; position: relative; }
+  #board .hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); transition: width .12s; }
+  #board .hptxt { font-size: 10px; font-weight: 700; min-width: 44px; text-align: right; color: #334155; }
   #feed {
     position: fixed; top: 62px; left: 10px; z-index: 10;
     display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: none;
@@ -235,19 +236,19 @@
     <div class="breed-grid" id="breed-grid">
       <button type="button" class="breed-card active" data-breed="ninja">
         <span class="b-top">🥷 ไก่แจ้นินจา</span>
-        <span class="b-role">HP 250 · แดชไว · ตีคริหลังแดช</span>
+        <span class="b-role">HP 250 · แดชไว · ชนะ 🌪️ / แพ้ 🦅</span>
       </button>
       <button type="button" class="breed-card" data-breed="fighter">
         <span class="b-top">🥊 ไก่ชนพันธุ์โหด</span>
-        <span class="b-role">HP 325 · ผลักแรง · เตะเสยเดือย</span>
+        <span class="b-role">HP 325 · ผลักแรง · ชนะ 🦅 / แพ้ 🌪️</span>
       </button>
       <button type="button" class="breed-card" data-breed="silkie">
         <span class="b-top">🌪️ ไก่ซิลกี้ปุกปุย</span>
-        <span class="b-role">HP 215 · วิ่งไว · หมุนพายุ 360°</span>
+        <span class="b-role">HP 215 · วิ่งไว · ชนะ 🥊 / แพ้ 🥷</span>
       </button>
       <button type="button" class="breed-card" data-breed="sky">
         <span class="b-top">🦅 ไก่ดงจ้าวเวหา</span>
-        <span class="b-role">HP 225 · กระโดดสูง · พุ่งจิกไกล</span>
+        <span class="b-role">HP 225 · พุ่งไกล · ชนะ 🥷 / แพ้ 🥊</span>
       </button>
     </div>
 
@@ -383,7 +384,9 @@
     respawn: 2,
     fallY: -4,
     winKills: 2,
+    roundEndDelay: 6,
     creditWindow: 5,
+    maxPlayers: 4,
   };
 
   const BREEDS = {
@@ -395,31 +398,69 @@
   const BREED_KEYS = Object.keys(BREEDS);
   const getBreed = (id) => BREEDS[id] || BREEDS.ninja;
 
+  const COUNTERS = { ninja: 'silkie', silkie: 'fighter', fighter: 'sky', sky: 'ninja' };
+  const counterMult = (atkBreed, defBreed) => {
+    if (COUNTERS[atkBreed] === defBreed) return 1.2;  // ชนะทาง +20%
+    if (COUNTERS[defBreed] === atkBreed) return 0.85; // แพ้ทาง -15%
+    return 1.0;
+  };
+
   const BODY_COLORS = ['', '#ffffff', '#fde68a', '#fca5a5', '#93c5fd', '#86efac', '#e9d5ff', '#334155'];
   const MASK_COLORS = ['', '#111111', '#dc2626', '#0ea5e9', '#16a34a', '#f59e0b', '#ec4899', '#8b5cf6'];
   const CustomStyle = {
-    bodyColor: '', maskColor: '', acc: 'none',
+    bodyColor: '',
+    maskColor: '',
+    acc: 'none',
     init() {
-      try { const d = JSON.parse(localStorage.getItem('chicken-arena-custom-v1') || '{}'); this.bodyColor = d.bodyColor || ''; this.maskColor = d.maskColor || ''; this.acc = d.acc || 'none'; } catch (e) {}
+      try {
+        const raw = localStorage.getItem('chicken-arena-custom-v1');
+        if (raw) {
+          const d = JSON.parse(raw);
+          this.bodyColor = d.bodyColor || '';
+          this.maskColor = d.maskColor || '';
+          this.acc = d.acc || 'none';
+        }
+      } catch (e) {}
     },
     save() {
-      try { localStorage.setItem('chicken-arena-custom-v1', JSON.stringify({ bodyColor: this.bodyColor, maskColor: this.maskColor, acc: this.acc })); } catch (e) {}
+      try {
+        localStorage.setItem('chicken-arena-custom-v1', JSON.stringify({
+          bodyColor: this.bodyColor,
+          maskColor: this.maskColor,
+          acc: this.acc,
+        }));
+      } catch (e) {}
     },
   };
   CustomStyle.init();
 
+  const CARE_CD = { feed: 20000, play: 25000, heal: 120000 };
   const CareSystem = {
     data: {},
     init() {
       try { this.data = JSON.parse(localStorage.getItem('chicken-arena-care-v1') || '{}'); } catch (e) { this.data = {}; }
       const now = Date.now();
       for (const k of BREED_KEYS) {
-        if (!this.data[k]) this.data[k] = { level: 1, exp: 0, hunger: 85, mood: 85, updatedAt: now };
+        if (!this.data[k]) {
+          this.data[k] = { level: 1, exp: 0, hunger: 85, mood: 85, updatedAt: now, lastFeedAt: 0, lastPlayAt: 0, lastHealAt: 0 };
+        } else {
+          if (this.data[k].lastFeedAt == null) this.data[k].lastFeedAt = 0;
+          if (this.data[k].lastPlayAt == null) this.data[k].lastPlayAt = 0;
+          if (this.data[k].lastHealAt == null) this.data[k].lastHealAt = 0;
+        }
       }
       this.save();
     },
     save() { try { localStorage.setItem('chicken-arena-care-v1', JSON.stringify(this.data)); } catch (e) {} },
-    get(id) { return this.data[id] || (this.data[id] = { level: 1, exp: 0, hunger: 85, mood: 85, updatedAt: Date.now() }); },
+    get(id) {
+      if (!this.data[id]) this.data[id] = { level: 1, exp: 0, hunger: 85, mood: 85, updatedAt: Date.now(), lastFeedAt: 0, lastPlayAt: 0, lastHealAt: 0 };
+      return this.data[id];
+    },
+    cdLeft(id, action) {
+      const st = this.get(id);
+      const field = action === 'feed' ? 'lastFeedAt' : action === 'play' ? 'lastPlayAt' : 'lastHealAt';
+      return Math.max(0, Math.ceil((CARE_CD[action] - (Date.now() - (st[field] || 0))) / 1000));
+    },
     expNeed(lv) { return 100 + (lv - 1) * 50; },
     addExp(id, amount) {
       const st = this.get(id); st.exp += amount; let up = false;
@@ -431,9 +472,39 @@
       const mult = 1 + (st.level - 1) * 0.06;
       return { ...b, level: st.level, maxHp: Math.round(b.maxHp * mult), damage: Math.round(b.damage * mult), walkSpeed: +(b.walkSpeed * (1 + (st.level - 1) * 0.025)).toFixed(2) };
     },
-    feed(id) { const st = this.get(id); st.hunger = Math.min(100, st.hunger + 25); this.addExp(id, 5); return '🌾 ให้อาหารแล้ว (+5 EXP)'; },
-    play(id) { const st = this.get(id); st.mood = Math.min(100, st.mood + 24); st.hunger = Math.max(0, st.hunger - 8); this.addExp(id, 10); return '🎾 เล่นด้วยกันแล้ว (+10 EXP)'; },
-    heal(id) { const st = this.get(id); st.hunger = Math.max(st.hunger, 80); st.mood = Math.max(st.mood, 80); this.save(); return '💊 รักษาเรียบร้อย!'; },
+    feed(id) {
+      const cd = this.cdLeft(id, 'feed');
+      if (cd > 0) return `⏳ รอให้อาหารอีก ${cd} วินาที`;
+      const st = this.get(id);
+      if (st.hunger >= 95) return '🌾 ไก่อิ่มแล้ว!';
+      st.hunger = Math.min(100, st.hunger + 25);
+      st.lastFeedAt = Date.now();
+      this.addExp(id, 5);
+      return '🌾 ให้อาหารแล้ว (+5 EXP)';
+    },
+    play(id) {
+      const cd = this.cdLeft(id, 'play');
+      if (cd > 0) return `⏳ รอเล่นด้วยอีก ${cd} วินาที`;
+      const st = this.get(id);
+      if (st.hunger < 20) return '😕 ไก่หิวเกินไป ให้อาหารก่อนนะ!';
+      if (st.mood >= 95) return '😊 ไก่ร่าเริงเต็มที่แล้ว!';
+      st.mood = Math.min(100, st.mood + 24);
+      st.hunger = Math.max(0, st.hunger - 8);
+      st.lastPlayAt = Date.now();
+      this.addExp(id, 10);
+      return '🎾 เล่นด้วยกันแล้ว (+10 EXP)';
+    },
+    heal(id) {
+      const cd = this.cdLeft(id, 'heal');
+      if (cd > 0) return `⏳ รอรักษาอีก ${cd} วินาที`;
+      const st = this.get(id);
+      if (st.hunger >= 75 && st.mood >= 75) return '✨ ไก่แข็งแรงดีอยู่แล้ว';
+      st.hunger = Math.max(st.hunger, 80);
+      st.mood = Math.max(st.mood, 80);
+      st.lastHealAt = Date.now();
+      this.save();
+      return '💊 รักษาเรียบร้อย!';
+    },
     onMatchEvent(id, won) {
       const gain = won ? 60 : 25;
       const up = this.addExp(id, gain);
@@ -543,7 +614,8 @@
         if (d === 0 || d > b.attackRange) continue;
         if (b.attackCos > -0.99 && (dx * fx + dz * fz) / d < b.attackCos) continue;
         if (o.dashT > 0) { this.events.push({ k: 'dodge', id: o.id }); continue; }
-        o.hp -= Math.round(b.damage * dmgMult);
+        const cMult = counterMult(p.breed, o.breed);
+        o.hp -= Math.round(b.damage * dmgMult * cMult);
         o.kx = (dx / d) * b.knock * dmgMult; o.kz = (dz / d) * b.knock * dmgMult;
         o.vy = b.knockUp; o.onGround = false; o.lastHitBy = p.id; o.lastHitAt = this.now;
         p.ult = Math.min(CFG.ultMax, p.ult + 18); o.ult = Math.min(CFG.ultMax, o.ult + 10);
@@ -560,8 +632,8 @@
         const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
         if (d === 0 || d > CFG.jumpAtkRange || Math.abs(o.y - p.y) > 2.2) continue;
         if (o.dashT > 0) { this.events.push({ k: 'dodge', id: o.id }); continue; }
-        o.hp -= dmg; o.kx = (dx / d) * CFG.jumpAtkKnock; o.kz = (dz / d) * CFG.jumpAtkKnock;
-        o.vy = CFG.jumpAtkUp; o.onGround = false; o.lastHitBy = p.id; o.lastHitAt = this.now;
+        const cMult = counterMult(p.breed, o.breed);
+        o.hp -= Math.round(dmg * cMult); o.kx = (dx / d) * CFG.jumpAtkKnock; o.kz = (dz / d) * CFG.jumpAtkKnock;
         this.events.push({ k: 'hit', from: p.id, to: o.id, wing: true });
         if (o.hp <= 0) this._killPlayer(o, p.id, 'hit');
       }
@@ -578,8 +650,8 @@
         const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
         if (d > uRange) continue;
         if (o.dashT > 0) { this.events.push({ k: 'dodge', id: o.id }); continue; }
-        o.hp -= uDmg; o.kx = (dx / (d || 1)) * CFG.ultKnock; o.kz = (dz / (d || 1)) * CFG.ultKnock;
-        o.vy = CFG.ultUp; o.onGround = false; o.lastHitBy = p.id; o.lastHitAt = this.now;
+        const cMult = counterMult(p.breed, o.breed);
+        o.hp -= Math.round(uDmg * cMult); o.kx = (dx / (d || 1)) * CFG.ultKnock; o.kz = (dz / (d || 1)) * CFG.ultKnock;
         this.events.push({ k: 'hit', from: p.id, to: o.id, ult: true });
         if (o.hp <= 0) this._killPlayer(o, p.id, 'hit');
       }
@@ -587,17 +659,71 @@
     _stepBot(bot, target, dt) {
       if (bot.dead || this.phase !== 'playing') { bot.ix = 0; bot.iz = 0; return; }
       const b = getBreed(bot.breed);
-      const tune = { easy: { speed: 0.7, atk: 0.05, dash: 0.012 }, normal: { speed: 0.9, atk: 0.14, dash: 0.04 }, hard: { speed: 1.0, atk: 0.28, dash: 0.09 } }[this.difficulty];
+      const tune = {
+        easy:   { speed: 0.72, atk: 0.06, dash: 0.015, jump: 0.01,  edgeR: 7.5, strafe: 0.35 },
+        normal: { speed: 0.92, atk: 0.16, dash: 0.045, jump: 0.03,  edgeR: 8.2, strafe: 0.65 },
+        hard:   { speed: 1.0,  atk: 0.30, dash: 0.095, jump: 0.055, edgeR: 8.6, strafe: 0.85 },
+      }[this.difficulty];
+
+      // กันตกขอบสนาม
+      const distC = Math.hypot(bot.x, bot.z);
+      if (distC > CFG.arenaR - 1.3) {
+        bot.ix = (-bot.x / (distC || 1)) * tune.speed;
+        bot.iz = (-bot.z / (distC || 1)) * tune.speed;
+        if (bot.onGround && Math.random() < 0.12) bot.pendingJump = true;
+        return;
+      }
       if (!target || target.dead) { bot.ix = 0; bot.iz = 0; return; }
+
       const dx = target.x - bot.x, dz = target.z - bot.z, d = Math.hypot(dx, dz) || 0.001;
-      if (bot.ult >= CFG.ultMax && d < CFG.ultRange) { bot.pendingUlt = true; return; }
-      if (bot.dashCd <= 0 && target.atk && d < 3.6 && Math.random() < tune.dash * 4) bot.pendingDash = true;
+      // ปล่อย Ult ทันทีเมื่อเกจเต็มและอยู่ในระยะ
+      if (bot.ult >= CFG.ultMax && d <= CFG.ultRange - 0.3) { bot.pendingUlt = true; return; }
+
+      // แดชหลบเมื่อศัตรูกำลังโจมตี หรือแดชพุ่งเข้าหาเมื่ออยู่ไกล
+      if (bot.dashCd <= 0 && bot.dashT <= 0) {
+        if (target.atk && d < 3.6 && Math.random() < tune.dash * 4.5) {
+          bot.ry = Math.atan2(-dz, dx);
+          bot.pendingDash = true;
+        } else if (d > 4.6 && d < 8.2 && Math.random() < tune.dash) {
+          bot.ry = Math.atan2(dx, dz);
+          bot.pendingDash = true;
+        }
+      }
+
+      // เดินวนซ้าย-ขวาหาจังหวะโจมตี (Strafe)
       this.botMem.strafeT -= dt;
-      if (this.botMem.strafeT <= 0) { this.botMem.strafeT = 0.7; this.botMem.strafeDir = Math.random() < 0.5 ? -1 : 1; }
-      let mx = d > b.attackRange * 0.8 ? dx / d : (-dz / d) * this.botMem.strafeDir;
-      let mz = d > b.attackRange * 0.8 ? dz / d : (dx / d) * this.botMem.strafeDir;
-      if (d <= b.attackRange * 0.98 && bot.cd <= 0 && Math.random() < tune.atk) { bot.ry = Math.atan2(dx, dz); bot.pendingAttack = true; }
-      const l = Math.hypot(mx, mz) || 1; bot.ix = (mx / l) * tune.speed; bot.iz = (mz / l) * tune.speed;
+      if (this.botMem.strafeT <= 0) {
+        this.botMem.strafeT = 0.65 + Math.random() * 0.85;
+        this.botMem.strafeDir = Math.random() < 0.5 ? -1 : 1;
+      }
+      let mx, mz;
+      if (d > b.attackRange * 0.78) {
+        mx = dx / d + (-dz / d) * this.botMem.strafeDir * tune.strafe * 0.55;
+        mz = dz / d + (dx / d) * this.botMem.strafeDir * tune.strafe * 0.55;
+      } else {
+        mx = (-dz / d) * this.botMem.strafeDir * tune.strafe + (bot.cd > 0.2 ? -dx / d * 0.5 : dx / d * 0.2);
+        mz = (dx / d) * this.botMem.strafeDir * tune.strafe + (bot.cd > 0.2 ? -dz / d * 0.5 : dz / d * 0.2);
+      }
+
+      // หลีกเลี่ยงการเดินออกนอกวงปลอดภัย
+      if (Math.hypot(bot.x + mx, bot.z + mz) > tune.edgeR) {
+        mx = -bot.x / (distC || 1);
+        mz = -bot.z / (distC || 1);
+      }
+
+      // กระโดดตีปีกในระยะใกล้
+      if (bot.onGround && d <= CFG.jumpAtkRange + 0.3 && Math.random() < tune.jump) {
+        bot.pendingJump = true;
+      }
+      // โจมตีเมื่ออยู่ในระยะ
+      if (d <= b.attackRange * 0.98 && bot.cd <= 0 && !bot.atk && Math.random() < tune.atk) {
+        bot.ry = Math.atan2(dx, dz);
+        bot.pendingAttack = true;
+      }
+
+      const l = Math.hypot(mx, mz) || 1;
+      bot.ix = (mx / l) * tune.speed;
+      bot.iz = (mz / l) * tune.speed;
     }
     _stepPlayer(p, dt) {
       const b = p.stats || getBreed(p.breed);
@@ -669,15 +795,27 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
   canvasWrap.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xbae6fd);
   scene.fog = new THREE.Fog(0xbae6fd, 35, 95);
   const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.85);
-  sun.position.set(6, 14, 8); sun.castShadow = true; scene.add(sun);
+  // แสงสามจุด (Hemisphere + Key Sun + Rim Light) ช่วยให้โมเดลคมชัดและมีมิติ
+  scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3f6212, 0.65));
+  const sun = new THREE.DirectionalLight(0xfffbeb, 1.05);
+  sun.position.set(8, 16, 10);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.bias = -0.0005;
+  scene.add(sun);
+  const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.55);
+  rimLight.position.set(-10, 8, -12);
+  scene.add(rimLight);
 
   const grass = new THREE.Mesh(new THREE.CylinderGeometry(ARENA_R, ARENA_R - 0.4, 0.4, 56), new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.9 }));
   grass.position.y = -1.6; grass.receiveShadow = true; scene.add(grass);
@@ -712,40 +850,70 @@
     const useAcc = (style && style.acc) || 'none';
 
     const bodyMat = new THREE.MeshStandardMaterial({ color: useBody, roughness: 0.45, metalness: 0.05 });
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
-    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.1 });
-    const maskMat = new THREE.MeshStandardMaterial({ color: useMask, roughness: 0.75 });
+    const maskMat = new THREE.MeshStandardMaterial({ color: useMask, roughness: 0.65 });
     const combMat = new THREE.MeshStandardMaterial({ color: b.combColor, roughness: 0.35 });
+    const featherAccentMat = new THREE.MeshStandardMaterial({ color: b.combColor, roughness: 0.5 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.1 });
+    const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const beakMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 });
     const legMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 });
-    const spurMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.25 });
+    const spurMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.3 });
 
-    // ลำตัวไก่ชน: เพรียวกระชับ ไม่อ้วนกลม อกผายเชิดสูง
-    const body = makeMesh(new THREE.SphereGeometry(1, 22, 22), bodyMat, 0, 0.1, 0);
-    body.scale.set(breedId === 'fighter' ? 0.78 : 0.68, 0.86, 1.05);
-    body.rotation.x = -0.32;
+    // ลำตัวไก่ชนทรงเพรียวสง่า
+    const body = makeMesh(new THREE.SphereGeometry(0.82, 22, 22), bodyMat, 0, 0.12, -0.05);
+    body.scale.set(breedId === 'fighter' ? 0.88 : 0.78, 0.82, 1.25);
+    body.rotation.x = 0.25;
     bodyRoot.add(body);
-    const chest = makeMesh(new THREE.SphereGeometry(0.62, 16, 16), bodyMat, 0, 0.24, 0.36);
-    chest.scale.set(0.84, 0.96, 0.68);
-    bodyRoot.add(chest);
-    const belly = makeMesh(new THREE.SphereGeometry(0.58, 16, 16), bodyMat, 0, -0.2, -0.18);
-    belly.scale.set(0.82, 0.65, 0.8);
-    bodyRoot.add(belly);
 
-    // คอไก่ชน: ยาวและตั้งตรงสง่า
-    const neck = makeMesh(new THREE.CylinderGeometry(0.32, 0.5, 0.92, 16), bodyMat, 0, 0.72, 0.54);
+    // คอไก่ชน + ขนสร้อยคอซ้อน 2 ชั้นให้ดูฟูและมีมิติ
+    const neck = makeMesh(new THREE.CylinderGeometry(0.32, 0.5, 0.92, 18), bodyMat, 0, 0.72, 0.54);
     neck.rotation.x = 0.08;
     bodyRoot.add(neck);
+    for (let layer = 0; layer < 2; layer++) {
+      const count = layer === 0 ? 8 : 6;
+      const r = layer === 0 ? 0.38 : 0.32;
+      const yPos = layer === 0 ? 0.44 : 0.68;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + layer * 0.3;
+        const hackle = makeMesh(
+          new THREE.ConeGeometry(0.13, 0.48, 8),
+          i % 2 === 0 ? featherAccentMat : (layer === 0 ? maskMat : bodyMat),
+          Math.sin(a) * r,
+          yPos,
+          0.48 + Math.cos(a) * (r * 0.88)
+        );
+        hackle.rotation.z = -Math.sin(a) * 0.5;
+        hackle.rotation.x = Math.cos(a) * 0.5 + Math.PI;
+        bodyRoot.add(hackle);
+      }
+    }
+
+    // ขนสะโพก/ขนหลัง (Saddle feathers) ปกคลุมโคนหางให้ดูมีชั้นขน
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1;
+      const idx = i % 3;
+      const saddle = makeMesh(
+        new THREE.ConeGeometry(0.12, 0.55, 8),
+        idx === 1 ? featherAccentMat : maskMat,
+        side * (0.28 + idx * 0.08),
+        0.25 - idx * 0.06,
+        -0.55 - idx * 0.14
+      );
+      saddle.rotation.x = -Math.PI / 2 - 0.55;
+      saddle.rotation.z = side * 0.35;
+      bodyRoot.add(saddle);
+    }
 
     const head = new THREE.Group();
     head.position.set(0, 1.18, 0.62);
     bodyRoot.add(head);
-    const skull = makeMesh(new THREE.SphereGeometry(0.56, 20, 20), bodyMat);
+    const skull = makeMesh(new THREE.SphereGeometry(0.56, 22, 22), bodyMat);
     skull.scale.set(0.9, 0.96, 1.08);
     head.add(skull);
 
     // ผ้าคาดหัวนินจา + หางผ้า
-    const mask = makeMesh(new THREE.CylinderGeometry(0.57, 0.59, 0.32, 20), maskMat, 0, 0.1, 0.02);
+    const mask = makeMesh(new THREE.CylinderGeometry(0.57, 0.59, 0.32, 22), maskMat, 0, 0.1, 0.02);
     mask.scale.set(0.93, 1, 1.08);
     mask.rotation.x = 0.08;
     head.add(mask);
@@ -759,15 +927,21 @@
     ribbon2.rotation.x = -Math.PI / 2 + 0.08;
     head.add(ribbon2);
 
-    // ดวงตา + ลูกตา (ดุดันแบบไก่ชน)
+    // ดวงตา + ลูกตา + แววตา + คิ้วดุๆ แบบไก่ชน
     [-1, 1].forEach((side) => {
-      const eye = makeMesh(new THREE.SphereGeometry(0.17, 14, 14), eyeMat, side * 0.22, 0.12, 0.48);
+      const eye = makeMesh(new THREE.SphereGeometry(0.17, 16, 16), eyeMat, side * 0.22, 0.12, 0.48);
       eye.scale.set(0.8, 0.95, 0.58);
       eye.castShadow = false;
       head.add(eye);
-      const pupil = makeMesh(new THREE.SphereGeometry(0.068, 10, 10), pupilMat, side * 0.21, 0.13, 0.58);
+      const pupil = makeMesh(new THREE.SphereGeometry(0.068, 12, 12), pupilMat, side * 0.21, 0.13, 0.58);
       pupil.castShadow = false;
       head.add(pupil);
+      const shine = makeMesh(new THREE.SphereGeometry(0.028, 8, 8), shineMat, side * 0.23, 0.16, 0.62);
+      shine.castShadow = false;
+      head.add(shine);
+      const brow = makeMesh(new THREE.BoxGeometry(0.18, 0.055, 0.12), maskMat, side * 0.22, 0.24, 0.5);
+      brow.rotation.z = side * -0.28;
+      head.add(brow);
     });
 
     // หงอนไก่ (หงอนถั่ว/หงอนแจ้สั้นกระชับแบบไก่ชน)
@@ -795,34 +969,45 @@
     }
     head.add(combGroup);
 
-    // จงอยปากบน-ล่าง (งุ้มคมแบบไก่ชน) + เหนียงแดง
-    const upperBeak = makeMesh(new THREE.ConeGeometry(0.15, 0.54, 10), beakMat, 0, -0.02, 0.74);
-    upperBeak.rotation.x = Math.PI / 2 + 0.05;
-    upperBeak.scale.set(0.95, 1, 0.58);
+    // จงอยปากบน-ล่าง
+    const upperBeak = makeMesh(new THREE.ConeGeometry(0.15, 0.48, 10), beakMat, 0, -0.02, 0.72);
+    upperBeak.rotation.x = Math.PI / 2 - 0.12;
+    upperBeak.scale.set(1.0, 1, 0.55);
     head.add(upperBeak);
-    const lowerBeak = makeMesh(new THREE.ConeGeometry(0.12, 0.36, 10), beakMat, 0, -0.17, 0.66);
+    const lowerBeak = makeMesh(new THREE.ConeGeometry(0.12, 0.36, 10), beakMat, 0, -0.16, 0.66);
     lowerBeak.rotation.x = Math.PI / 2 + 0.45;
     lowerBeak.scale.set(0.9, 1, 0.45);
     head.add(lowerBeak);
-    [-1, 1].forEach((side) => {
-      const wattle = makeMesh(new THREE.SphereGeometry(0.11, 10, 10), combMat, side * 0.07, -0.26, 0.52);
-      wattle.scale.set(0.55, 1.25, 0.75);
-      head.add(wattle);
-    });
 
-    // ปีก 2 ข้าง ใหญ่และกว้างขึ้นชัดเจน
+    // ปีก 2 ข้าง ใหญ่และมีขนซ้อน 2 ชั้นชัดเจน
     const makeWing = (side) => {
       const wing = new THREE.Group();
       wing.position.set(side * 0.64, 0.18, -0.02);
+      // ขนปีกชั้นนอก/ปลายปีกยาว
       [
-        { y: 0.18, z: -0.2, rx: -0.3, s: 1.0 },
-        { y: 0.0, z: -0.34, rx: -0.68, s: 1.15 },
-        { y: -0.18, z: -0.26, rx: -1.0, s: 1.05 },
-      ].forEach((f) => {
-        const feather = makeMesh(new THREE.SphereGeometry(0.28 * f.s, 10, 10), bodyMat, side * 0.12, f.y, f.z);
-        feather.scale.set(0.42, breedId === 'sky' ? 2.35 : 2.0, 1.05);
+        { y: 0.2, z: -0.22, rx: -0.32, s: 1.05 },
+        { y: 0.02, z: -0.36, rx: -0.68, s: 1.2 },
+        { y: -0.18, z: -0.28, rx: -1.0, s: 1.1 },
+        { y: -0.3, z: -0.14, rx: -1.25, s: 0.95 },
+      ].forEach((f, idx) => {
+        const feather = makeMesh(
+          new THREE.SphereGeometry(0.28 * f.s, 10, 10),
+          idx === 1 ? featherAccentMat : bodyMat,
+          side * 0.12, f.y, f.z
+        );
+        feather.scale.set(0.42, breedId === 'sky' ? 2.4 : 2.05, 1.05);
         feather.rotation.x = f.rx;
         wing.add(feather);
+      });
+      // ขนปีกชั้นใน (ขนคลุมปีก)
+      [
+        { y: 0.12, z: -0.06, rx: -0.4 },
+        { y: -0.04, z: -0.1, rx: -0.75 },
+      ].forEach((f) => {
+        const covert = makeMesh(new THREE.SphereGeometry(0.22, 8, 8), maskMat, side * 0.2, f.y, f.z);
+        covert.scale.set(0.32, 1.35, 0.85);
+        covert.rotation.x = f.rx;
+        wing.add(covert);
       });
       return wing;
     };
@@ -830,19 +1015,21 @@
     const wingR = makeWing(-1);
     bodyRoot.add(wingL, wingR);
 
-    // หางพวงยาวใหญ่โค้งสง่าแบบไก่ชนไทย
+    // หางพวงยาวใหญ่โค้งสง่าแบบไก่ชนไทย (เพิ่มเป็น 7 เส้นขน)
     const tail = new THREE.Group();
     tail.position.set(0, 0.24, -0.96);
-    const tailLen = breedId === 'sky' ? 3.1 : 2.75;
+    const tailLen = breedId === 'sky' ? 3.2 : 2.85;
     const tailMat = breedId === 'sky' ? combMat : maskMat;
     [
-      { x: 0, y: 0.42, z: -0.22, rx: -0.5 },
-      { x: 0.22, y: 0.18, z: -0.34, rx: -0.9 },
-      { x: -0.22, y: 0.18, z: -0.34, rx: -0.9 },
-      { x: 0.12, y: -0.04, z: -0.42, rx: -1.18 },
-      { x: -0.12, y: -0.04, z: -0.42, rx: -1.18 },
+      { x: 0, y: 0.48, z: -0.22, rx: -0.46, m: tailMat },
+      { x: 0.16, y: 0.34, z: -0.28, rx: -0.68, m: featherAccentMat },
+      { x: -0.16, y: 0.34, z: -0.28, rx: -0.68, m: featherAccentMat },
+      { x: 0.26, y: 0.18, z: -0.34, rx: -0.9, m: tailMat },
+      { x: -0.26, y: 0.18, z: -0.34, rx: -0.9, m: tailMat },
+      { x: 0.14, y: -0.04, z: -0.42, rx: -1.18, m: bodyMat },
+      { x: -0.14, y: -0.04, z: -0.42, rx: -1.18, m: bodyMat },
     ].forEach((t) => {
-      const puff = makeMesh(new THREE.SphereGeometry(0.3, 10, 10), tailMat, t.x, t.y, t.z);
+      const puff = makeMesh(new THREE.SphereGeometry(0.3, 10, 10), t.m, t.x, t.y, t.z);
       puff.scale.set(0.68, tailLen, 0.88);
       puff.rotation.x = t.rx;
       tail.add(puff);
@@ -907,20 +1094,52 @@
     return { group, bodyRoot, head, wingL, wingR, legL, legR, ribbon1, ribbon2, tail };
   }
   function makeLabel(text) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-    const g = c.getContext('2d'); g.fillStyle = 'rgba(15,23,42,0.72)'; g.fillRect(0, 8, 256, 48);
-    g.font = '600 28px Kanit, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(text, 128, 34);
+    const c = document.createElement('canvas'); c.width = 256; c.height = 88;
+    const g = c.getContext('2d');
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
-    sp.scale.set(2.3, 0.56, 1); return sp;
+    sp.scale.set(2.5, 0.86, 1);
+    sp.userData = { canvas: c, ctx: g, text, lastHp: -1, lastMax: -1 };
+    updateLabelHp(sp, 100, 100, text);
+    return sp;
+  }
+
+  function updateLabelHp(sp, hp, maxHp, nameText) {
+    if (!sp || !sp.userData) return;
+    const d = sp.userData;
+    const curHp = Math.max(0, Math.round(hp));
+    const mHp = Math.max(1, Math.round(maxHp));
+    if (d.lastHp === curHp && d.lastMax === mHp && d.text === nameText) return;
+    d.lastHp = curHp; d.lastMax = mHp; d.text = nameText;
+
+    const g = d.ctx, c = d.canvas;
+    g.clearRect(0, 0, c.width, c.height);
+    // พื้นหลังชื่อ
+    g.fillStyle = 'rgba(15,23,42,0.78)';
+    g.fillRect(10, 6, 236, 40);
+    g.font = '600 24px Kanit, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#fff';
+    g.fillText(nameText, 128, 26);
+
+    // หลอดเลือด 3D บนหัว
+    const pct = Math.max(0, Math.min(1, curHp / mHp));
+    g.fillStyle = 'rgba(15,23,42,0.9)';
+    g.fillRect(20, 52, 216, 24);
+    g.fillStyle = pct > 0.5 ? '#22c55e' : pct > 0.25 ? '#f59e0b' : '#ef4444';
+    g.fillRect(24, 56, Math.round(208 * pct), 16);
+    g.font = '700 15px Kanit, sans-serif';
+    g.fillStyle = '#fff';
+    g.fillText(`${curHp}/${mHp}`, 128, 65);
+    sp.material.map.needsUpdate = true;
   }
 
   const rigs = new Map();
   function createRig(p) {
     const style = p.id === myId ? { bodyColor: CustomStyle.bodyColor, maskColor: CustomStyle.maskColor, acc: CustomStyle.acc } : null;
     const rig = buildChicken(p.color, p.breed || 'ninja', style);
-    const lbl = makeLabel(p.name); lbl.position.y = 2.15 * getBreed(p.breed).scale; rig.group.add(lbl);
+    const lbl = makeLabel(p.name); lbl.position.y = 2.35 * getBreed(p.breed).scale; rig.group.add(lbl);
     scene.add(rig.group);
-    return { rig, breed: p.breed || 'ninja', name: p.name, cur: { x: p.x, y: p.y, z: p.z, ry: p.ry }, tgt: { x: p.x, y: p.y, z: p.z, ry: p.ry }, st: 'idle', at: 0, dead: false };
+    return { rig, lbl, breed: p.breed || 'ninja', name: p.name, cur: { x: p.x, y: p.y, z: p.z, ry: p.ry }, tgt: { x: p.x, y: p.y, z: p.z, ry: p.ry }, st: 'idle', at: 0, dead: false };
   }
   function clearRigs() { for (const r of rigs.values()) scene.remove(r.rig.group); rigs.clear(); }
 
@@ -939,7 +1158,7 @@
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   const engine = new LocalGameEngine();
   let playing = false, gameMode = 'bot', myId = 1, onlineRoomCode = '', selectedDiff = 'normal', selectedBreed = 'ninja';
-  let autoPlay = false, lastAutoAtkAt = 0, lastSnapMe = null;
+  let autoPlay = false, lastAutoAtkAt = 0, lastAutoDashAt = 0, lastAutoJumpAt = 0, lastSnapMe = null;
   let winExitTimer = null, winExitLeft = 0;
   const diffLabels = { easy: 'ง่าย', normal: 'กลาง', hard: 'โหด' };
   const lobbyMsg = (t) => { const el = $('lobby-msg'); if (el) el.textContent = t; };
@@ -968,6 +1187,7 @@
       r.name = p.name; r.tgt = { x: p.x, y: p.y, z: p.z, ry: p.ry };
       if (gameMode === 'bot' || p.id === myId) { r.cur = { ...r.tgt }; r.rig.group.position.set(p.x, BASE_Y + p.y, p.z); r.rig.group.rotation.y = p.ry; }
       r.st = p.st; r.at = p.at; r.dead = p.dead; r.rig.group.visible = !p.dead;
+      if (r.lbl) updateLabelHp(r.lbl, p.hp, p.maxHp || getBreed(p.breed).maxHp, p.name);
     }
     for (const [id, r] of rigs) { if (!seen.has(id)) { scene.remove(r.rig.group); rigs.delete(id); } }
 
@@ -981,7 +1201,10 @@
     const board = $('board'); board.textContent = '';
     for (const p of [...s.p].sort((a, b) => (b.k - a.k) || (a.d - b.d))) {
       const row = document.createElement('div'); if (p.id === myId) row.className = 'you';
-      row.innerHTML = `<span class="name">${getBreed(p.breed).emoji} ${p.name}</span><div class="hpbar"><i style="width:${p.dead ? 0 : Math.min(100, (p.hp / (p.maxHp || 100)) * 100)}%"></i></div><span>⚔${p.k}</span>`;
+      const maxHp = p.maxHp || getBreed(p.breed).maxHp;
+      const curHp = p.dead ? 0 : Math.max(0, Math.round(p.hp));
+      const pct = Math.min(100, (curHp / maxHp) * 100);
+      row.innerHTML = `<span class="name">${getBreed(p.breed).emoji} ${p.name}</span><div class="hpbar"><i style="width:${pct}%"></i></div><span class="hptxt">${curHp}/${maxHp}</span><span>⚔${p.k}</span>`;
       board.appendChild(row);
     }
 
@@ -1055,7 +1278,17 @@
     $('bar-hunger').style.width = `${Math.round(st.hunger)}%`; $('val-hunger').textContent = `${Math.round(st.hunger)}%`;
     $('bar-mood').style.width = `${Math.round(st.mood)}%`; $('val-mood').textContent = `${Math.round(st.mood)}%`;
     $('bar-exp').style.width = `${Math.min(100, Math.round((st.exp / need) * 100))}%`; $('val-exp').textContent = `${st.exp}/${need}`;
+    const fCd = CareSystem.cdLeft(selectedBreed, 'feed');
+    const pCd = CareSystem.cdLeft(selectedBreed, 'play');
+    const hCd = CareSystem.cdLeft(selectedBreed, 'heal');
+    const bf = $('btn-care-feed'), bp = $('btn-care-play'), bh = $('btn-care-heal');
+    if (bf) { bf.disabled = fCd > 0; bf.textContent = fCd > 0 ? `🌾 ${fCd}s` : '🌾 ให้อาหาร'; }
+    if (bp) { bp.disabled = pCd > 0; bp.textContent = pCd > 0 ? `🎾 ${pCd}s` : '🎾 เล่นด้วย'; }
+    if (bh) { bh.disabled = hCd > 0; bh.textContent = hCd > 0 ? `💊 ${hCd}s` : '💊 รักษา'; }
   }
+  setInterval(() => {
+    if (!playing && !$('care-panel').classList.contains('hidden')) renderCarePanel();
+  }, 1000);
   on('btn-toggle-care', 'click', () => { $('care-panel').classList.toggle('hidden'); renderCarePanel(); });
   on('btn-care-feed', 'click', () => { lobbyMsg(CareSystem.feed(selectedBreed)); renderCarePanel(); });
   on('btn-care-play', 'click', () => { lobbyMsg(CareSystem.play(selectedBreed)); renderCarePanel(); });
@@ -1163,10 +1396,50 @@
               if (d < bestD) { bestD = d; nearest = r; }
             }
           }
-          if (nearest) {
+          const range = getBreed(me.breed).attackRange + 0.25;
+          const distC = Math.hypot(me.cur.x, me.cur.z);
+          if (distC > CFG.arenaR - 1.4) {
+            // หนีออกจากขอบกรงเข้ากลางสนาม
+            inp = { x: -me.cur.x / (distC || 1), z: -me.cur.z / (distC || 1) };
+          } else if (nearest) {
             const dx = nearest.cur.x - me.cur.x, dz = nearest.cur.z - me.cur.z, d = Math.hypot(dx, dz) || 1;
-            inp = { x: dx / d, z: dz / d };
-            if (bestD < 2.6 && animT - lastAutoAtkAt > 0.25) { lastAutoAtkAt = animT; fireAct('attack'); }
+            const strafe = Math.sin(animT * 2.8) >= 0 ? 1 : -1;
+            const myHpPct = lastSnapMe ? (lastSnapMe.hp / (lastSnapMe.maxHp || 100)) : 1;
+
+            if (bestD > range * 0.8) {
+              inp = { x: dx / d + (-dz / d) * 0.4 * strafe, z: dz / d + (dx / d) * 0.4 * strafe };
+            } else {
+              inp = {
+                x: (-dz / d) * 0.75 * strafe + (myHpPct < 0.4 ? -dx / d * 0.4 : dx / d * 0.15),
+                z: (dx / d) * 0.75 * strafe + (myHpPct < 0.4 ? -dz / d * 0.4 : dz / d * 0.15),
+              };
+            }
+
+            // ปล่อย Ult ทันทีเมื่อเกจเต็มและอยู่ในระยะ
+            if (lastSnapMe && (lastSnapMe.ult || 0) >= CFG.ultMax && bestD <= CFG.ultRange - 0.3) {
+              fireAct('ult');
+            }
+            // แดชหลบหรือแดชพุ่งเข้าหา
+            if (animT - lastAutoDashAt >= 1.25 && (!lastSnapMe || (lastSnapMe.dashCd || 0) <= 0.05)) {
+              if ((nearest.st === 'atk' && bestD < 3.6) || (bestD > 4.6 && bestD < 8.2)) {
+                lastAutoDashAt = animT;
+                fireAct('dash');
+              }
+            }
+            // กระโดดตีปีก
+            if (animT - lastAutoJumpAt >= 2.2 && bestD <= CFG.jumpAtkRange + 0.3 && me.cur.y <= 0.05) {
+              lastAutoJumpAt = animT;
+              fireAct('jump');
+            }
+            // โจมตีตรงจังหวะ
+            if (bestD <= range && animT - lastAutoAtkAt >= 0.22) {
+              lastAutoAtkAt = animT;
+              if (gameMode === 'bot') {
+                const p = engine.players.get(myId);
+                if (p) p.ry = Math.atan2(dx, dz);
+              }
+              fireAct('attack');
+            }
           }
         }
         if (gameMode === 'ws') {
